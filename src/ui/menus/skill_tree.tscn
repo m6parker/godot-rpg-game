@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://d3ojrttmko6e7"]
+
+[ext_resource type="Script" uid="uid://cuaqjp7xgcp3p" path="res://src/ui/menus/skill_tree.gd" id="1_n1iqm"]
+[ext_resource type="Texture2D" uid="uid://e020r7sa6brp" path="res://assets/ui/paper_empty.png" id="2_bmu1b"]
+
+[node name="skill_tree" type="Control" unique_id=789461114]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_n1iqm")
+
+[node name="level_label2" type="Label" parent="." unique_id=1231424375]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 19.0
+offset_right = 307.0
+offset_bottom = 122.0
+theme_override_font_sizes/font_size = 75
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1502340101]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -281.38342
+offset_top = -281.38342
+offset_right = 281.38342
+offset_bottom = 281.38342
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bmu1b")
+
+[node name="branch_container" type="HBoxContainer" parent="TextureRect" unique_id=1751349658]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2

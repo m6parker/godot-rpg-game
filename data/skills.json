@@ -1,0 +1,6 @@
+[
+	{"farming":["gardener", "hobbyist", "homestead", "farmer"]},
+	{"brewing":["barista", "homecook", "chef", "witch"]},
+	{"foraging":["collector", "gatherer", "forager", "harvester"]},
+	{"combat":["basic", "fighter", "warrior", "assassin"]}
+]

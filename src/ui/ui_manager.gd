@@ -2,6 +2,7 @@ extends CanvasLayer
 
 @onready var notebook: Panel = $notebook/skills_page
 @onready var inventory: Panel = $notebook/inventory_page
+@onready var skill_tree: Control = $skill_tree
 @onready var foraging_count: Label = $notebook/skills_page/SkillsGrid/ForagingPanel/count
 @onready var brewing_count: Label = $notebook/skills_page/SkillsGrid/BrewingPanel/count
 @onready var farming_count: Label = $notebook/skills_page/SkillsGrid/FarmingPanel/count
@@ -81,6 +82,13 @@ func toggle_inventory() -> void:
 		inventory.visible = false
 		_close_stations()
 		
+func toggle_skill_tree() -> void:
+	if not skill_tree.visible:
+		skill_tree.visible = true
+	else:
+		skill_tree.visible = false
+	_close_stations()
+		
 		
 func _close_stations() -> void:
 	if craft_instance:
@@ -113,12 +121,18 @@ func toggle_craft_station() -> void:
 func toggle_brew_station() -> void:
 	brew_instance = _toggle_station_instance(brew_instance, brewing_station_scene)
 	Globals.brewing_open = brew_instance.visible
-	inventory.visible = brew_instance.visible
+	
+	#inventory.visible = brew_instance.visible
+	inventory.visible = false
 
-	if Globals.brewing_open and craft_instance:
-		craft_instance.hide()
-		Globals.crafting_open = false
-
+	if Globals.brewing_open:
+		if craft_instance:
+			craft_instance.hide()
+			Globals.crafting_open = false
+		
+		# Forces the freshly opened brewing window to synchronize visual data instantly
+		if brew_instance.has_method("update_brewing_inventory_ui"):
+			brew_instance.update_brewing_inventory_ui()
 
 func _on_back_button_pressed() -> void:
 	toggle_inventory()
