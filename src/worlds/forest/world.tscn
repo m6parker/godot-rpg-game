@@ -1547,6 +1547,10 @@ modulate = Color(1, 1, 1, 0.38039216)
 z_index = 2
 texture = ExtResource("20_sgo2g")
 
+[node name="CropInteractable" type="Area2D" parent="." unique_id=1447851794]
+script = ExtResource("17_kcyjf")
+metadata/_custom_type_script = "uid://nc57djd8us0d"
+
 [connection signal="body_entered" from="house_door" to="house_door" method="_on_body_entered"]
 [connection signal="body_exited" from="house_door" to="house_door" method="_on_body_exited"]
 [connection signal="body_entered" from="town_door" to="town_door" method="_on_body_entered"]

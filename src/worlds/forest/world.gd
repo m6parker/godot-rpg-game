@@ -5,6 +5,7 @@ extends Node2D
 @onready var crops_tile_map_layer: TileMapLayer = $worldMap/crops
 @onready var soil_tile_map_layer: TileMapLayer = $worldMap/soil
 @onready var plant_preview: Sprite2D = $plant_preview
+@onready var crop_interactable: InteractableComponent = get_node_or_null("CropInteractable")
 
 # tileset ids
 const BUSHES_TILESET_SOURCE_ID = 6
@@ -15,6 +16,8 @@ const SOIL_ATLAS_COORDS = Vector2i(0, 4)
 # growth stuff
 const STAGE_GROWTH_TIME = 5.0 # seconds per stage
 var regrow_timers: Dictionary = {}
+var can_interact: bool = false
+var _harvest_target: Dictionary = {}
 
 # coords of plants
 const CROP_DATABASE: Dictionary = {
@@ -76,6 +79,9 @@ const CROP_DATABASE: Dictionary = {
 }
 
 func _ready() -> void:
+	if crop_interactable == null:
+		push_warning("CropInteractable node not found under world scene.")
+
 	# load crops & ground changes
 	load_world_state()
 
@@ -89,6 +95,8 @@ func _ready() -> void:
 
 # auto save when switching scenes
 func _exit_tree() -> void:
+	if is_instance_valid(crop_interactable) and crop_interactable.has_method("set_bubble_for_player"):
+		crop_interactable.set_bubble_for_player(player, false)
 	save_world_state()
 
 func find_crop_in_database(coords: Vector2i, source_id: int) -> Variant:
@@ -246,8 +254,7 @@ func load_world_state() -> void:
 			else:
 				var ful = Vector2i(data["full_coords"][0], data["full_coords"][1])
 				target_layer.set_cell(cell, source_id, ful)
-				
-				
+
 func get_seedling_coords_fallback(full_coords: Vector2i) -> Vector2i:
 	for crop_pos in CROP_DATABASE:
 		if CROP_DATABASE[crop_pos]["full_coords"] == full_coords:
@@ -279,7 +286,7 @@ func try_till() -> void:
 	Globals.increase_skill("FARMING") 
 
 func is_valid_tilling_tile(cell: Vector2i) -> bool:
-	# cehck if already soil
+	# check if already soil
 	var current_soil_data = soil_tile_map_layer.get_cell_tile_data(cell)
 	if current_soil_data != null and current_soil_data.get_custom_data("is_soil") == true:
 		return false # Already tillable soil
@@ -291,6 +298,7 @@ func is_valid_tilling_tile(cell: Vector2i) -> bool:
 			return false
 			
 	return true
+
 func _process(delta: float) -> void:
 	# growth loop
 	for cell in regrow_timers.keys().duplicate():
@@ -298,6 +306,7 @@ func _process(delta: float) -> void:
 		if regrow_timers[cell]["time"] <= 0:
 			advance_growth_stage(cell)
 			
+	sync_harvest_indicator()
 	# update highlight color
 	update_preview()
 
@@ -306,7 +315,7 @@ func update_preview() -> void:
 	var equipped_name = equipped_item.item_name if equipped_item else ""
 	var seed_crop_data = get_crop_data_by_seed(equipped_name)
 	
-	# hide preview is seeds or hoe is not equipped
+	# hide preview if seeds or hoe is not equipped
 	if seed_crop_data == null and equipped_name != "hoe":
 		plant_preview.visible = false
 		return
@@ -328,7 +337,6 @@ func update_preview() -> void:
 		plant_preview.modulate = Color(0, 1, 0, 0.5)
 	else:
 		plant_preview.modulate = Color(1, 0, 0, 0.5)
-		
 
 func is_valid_planting_tile(cell: Vector2i) -> bool:
 	var ground_data = soil_tile_map_layer.get_cell_tile_data(cell)
@@ -343,39 +351,75 @@ func is_valid_planting_tile(cell: Vector2i) -> bool:
 		
 	return true
 
-func try_harvest() -> void:
-	var local_pos = harvestables_tile_map_layer.to_local(player.global_position)
-	var player_cell = harvestables_tile_map_layer.local_to_map(local_pos)
-	
-	var check_offsets = [
-		Vector2i(0,0),    # current tile
-		Vector2i(0,-1),   # up
-		Vector2i(0,1),    # down
-		Vector2i(-1,0),   # left
-		Vector2i(1,0),    # right
-		Vector2i(-1,-1), Vector2i(1,-1), 
-		Vector2i(-1,1),  Vector2i(1,1)
+func find_harvestable_crop() -> Dictionary:
+	var offsets = [
+		Vector2i(0, 0),
+		Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0),
+		Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)
 	]
-	
-	for offset in check_offsets:
-		var target_cell = player_cell + offset
-		
-		# check harvestables layer (wild)
-		var h_coords = harvestables_tile_map_layer.get_cell_atlas_coords(target_cell)
-		var h_source = harvestables_tile_map_layer.get_cell_source_id(target_cell)
-		var wild_crop_data = find_crop_in_database(h_coords, h_source)
-		if wild_crop_data != null:
-			harvest_tile(target_cell, wild_crop_data, harvestables_tile_map_layer)
-			break
-			
-		# check crops layer (planted)
-		var c_coords = crops_tile_map_layer.get_cell_atlas_coords(target_cell)
-		var c_source = crops_tile_map_layer.get_cell_source_id(target_cell)
-		var planted_crop_data = find_crop_in_database(c_coords, c_source)
-		if planted_crop_data != null:
-			harvest_tile(target_cell, planted_crop_data, crops_tile_map_layer)
-			break
 
+	var h_cell = harvestables_tile_map_layer.local_to_map(
+		harvestables_tile_map_layer.to_local(player.global_position)
+	)
+	for offset in offsets:
+		var cell = h_cell + offset
+		if regrow_timers.has(cell):
+			continue
+		var h_coords = harvestables_tile_map_layer.get_cell_atlas_coords(cell)
+		var h_source = harvestables_tile_map_layer.get_cell_source_id(cell)
+		var wild_crop = find_crop_in_database(h_coords, h_source)
+		if wild_crop != null and h_coords == wild_crop["full_coords"]:
+			return {"cell": cell, "crop": wild_crop, "layer": harvestables_tile_map_layer}
+
+	var c_cell = crops_tile_map_layer.local_to_map(
+		crops_tile_map_layer.to_local(player.global_position)
+	)
+	for offset in offsets:
+		var cell = c_cell + offset
+		if regrow_timers.has(cell):
+			continue
+		var c_coords = crops_tile_map_layer.get_cell_atlas_coords(cell)
+		var c_source = crops_tile_map_layer.get_cell_source_id(cell)
+		var planted_crop = find_crop_in_database(c_coords, c_source)
+		if planted_crop != null and c_coords == planted_crop["full_coords"]:
+			return {"cell": cell, "crop": planted_crop, "layer": crops_tile_map_layer}
+
+	return {}
+
+func sync_harvest_indicator() -> void:
+	_harvest_target = find_harvestable_crop()
+	var crop_ready = not _harvest_target.is_empty()
+	can_interact = crop_ready
+
+	if "can_interact" in player:
+		player.can_interact = crop_ready
+
+	if not is_instance_valid(crop_interactable) or not crop_interactable.has_method("set_bubble_for_player"):
+		return
+
+	var other_owner_active := false
+	if "active_interact_owner" in Globals and Globals.active_interact_owner != null:
+		if is_instance_valid(Globals.active_interact_owner) and Globals.active_interact_owner != crop_interactable:
+			other_owner_active = true
+
+	if other_owner_active or Globals.can_craft or Globals.can_brew:
+		crop_interactable.set_bubble_for_player(player, false)
+		return
+
+	crop_interactable.set_bubble_for_player(player, crop_ready)
+
+func try_harvest() -> void:
+	if _harvest_target.is_empty():
+		return
+
+	harvest_tile(
+		_harvest_target["cell"],
+		_harvest_target["crop"],
+		_harvest_target["layer"]
+	)
+	if is_instance_valid(crop_interactable) and crop_interactable.has_method("set_bubble_for_player"):
+		crop_interactable.set_bubble_for_player(player, false)
+	sync_harvest_indicator()
 
 func harvest_tile(cell_coords: Vector2i, crop_info: Dictionary, target_layer: TileMapLayer) -> void:
 	var item_name = crop_info["item_name"]
@@ -436,7 +480,6 @@ func try_plant(crop_info: Dictionary) -> void:
 	
 	# remove seeds from inventory
 	Globals.remove_equipped_item()
-	#print("planted ", crop_info["seed_name"], " at ", player_cell)
 	Globals.increase_skill("FARMING")
 
 func advance_growth_stage(cell_coords: Vector2i) -> void:

@@ -31,6 +31,7 @@ var can_craft: bool = false
 var can_brew: bool = false
 var crafting_open: bool = false
 var brewing_open: bool = false
+var active_interact_owner: Variant = null
 
 # player data
 # todo: for saving / loading game
