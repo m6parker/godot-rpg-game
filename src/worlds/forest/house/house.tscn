@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://co56donu2l1fh"]
 
 [ext_resource type="Texture2D" uid="uid://c57myrtjuq7p0" path="res://assets/tilesets/house_interior_tileset.png" id="1_05pph"]
+[ext_resource type="Script" uid="uid://cqhx5tb60tns0" path="res://src/common/location_scene.gd" id="1_j8ryk"]
 [ext_resource type="Texture2D" uid="uid://61lpgv0d6j8w" path="res://assets/tilesets/animated_tilesets/fireplace_spritesheet.png" id="2_j8ryk"]
 [ext_resource type="Texture2D" uid="uid://c8d1fcqvs23bp" path="res://assets/tilesets/shadow.png" id="3_sxrl5"]
 [ext_resource type="Texture2D" uid="uid://2loae4vhnowa" path="res://assets/tilesets/furniture.png" id="4_ntgpf"]
@@ -169,6 +170,8 @@ radius = 25.0
 
 [node name="house" type="Node2D" unique_id=845502634]
 y_sort_enabled = true
+script = ExtResource("1_j8ryk")
+location_key = "House"
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1159340642]
 z_index = -2

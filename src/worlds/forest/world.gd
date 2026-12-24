@@ -1,4 +1,4 @@
-extends Node2D
+extends LocationScene
 
 @onready var player: CharacterBody2D = $player
 @onready var harvestables_tile_map_layer: TileMapLayer = $worldMap/harvestables
@@ -79,27 +79,16 @@ const CROP_DATABASE: Dictionary = {
 }
 
 func _ready() -> void:
-	Globals.world = "World"
-	Globals.restore_scene_dropped_items.call_deferred(self, "World")
+	if location_key == "":
+		location_key = "World"
+	super._ready()
 	if crop_interactable == null:
 		push_warning("CropInteractable node not found under world scene.")
 
-	# load crops & ground changes
-	load_world_state()
-
-	if Globals.target_transition_marker != "":
-		var spawn_point = find_child(Globals.target_transition_marker)
-		if spawn_point:
-			player.global_position = spawn_point.global_position
-		else:
-			print("error no spawn: ", Globals.target_transition_marker)
-		Globals.target_transition_marker = ""
-
-# auto save when switching scenes
 func _exit_tree() -> void:
 	if is_instance_valid(crop_interactable) and crop_interactable.has_method("set_bubble_for_player"):
 		crop_interactable.set_bubble_for_player(player, false)
-	save_world_state()
+	super._exit_tree()
 
 func find_crop_in_database(coords: Vector2i, source_id: int) -> Variant:
 	if coords == Vector2i(-1, -1):
@@ -114,14 +103,7 @@ func find_crop_in_database(coords: Vector2i, source_id: int) -> Variant:
 				return crop_info
 	return null
 
-func save_world_state() -> void:
-	var world_name := "World"
-	Globals.capture_scene_dropped_items(self, world_name)
-
-	var existing_state: Dictionary = {}
-	if Globals.world_states.has(world_name) and Globals.world_states[world_name] is Dictionary:
-		existing_state = Globals.world_states[world_name]
-
+func _collect_extra_state() -> Dictionary:
 	var saved_cells := {}
 
 	# save everything thats growing
@@ -193,23 +175,12 @@ func save_world_state() -> void:
 		if tile_data and tile_data.get_custom_data("is_soil") == true:
 			saved_soil.append([cell.x, cell.y])
 
-	var saved_drops: Array = existing_state.get("dropped_items", [])
-	var saved_collected: Array = existing_state.get("collected_ids", [])
-
-	Globals.world_states[world_name] = {
+	return {
 		"cells": saved_cells,
-		"tilled_soil": saved_soil,
-		"dropped_items": saved_drops.duplicate(true),
-		"collected_ids": saved_collected.duplicate(true)
+		"tilled_soil": saved_soil
 	}
 
-# restart timers and add tiles to layer
-func load_world_state() -> void:
-	var world_name := "World"
-	if not Globals.world_states.has(world_name):
-		return
-
-	var state = Globals.world_states[world_name]
+func _apply_extra_state(state: Dictionary) -> void:
 	var saved_cells = state.get("cells", {})
 
 	regrow_timers.clear()
@@ -237,7 +208,7 @@ func load_world_state() -> void:
 		if is_growing:
 			var mid = Vector2i(data["middle_coords"][0], data["middle_coords"][1])
 			var emp = Vector2i(data["empty_coords"][0], data["empty_coords"][1])
-			var ful = Vector2i(data["full_coords"][0], data["full_coords"].y if false else data["full_coords"][1])
+			var ful = Vector2i(data["full_coords"][0], data["full_coords"][1])
 			var current_stage = int(data["stage"])
 
 			regrow_timers[cell] = {
