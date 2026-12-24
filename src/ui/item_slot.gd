@@ -169,7 +169,7 @@ func handle_shift_click() -> void:
 		return
 
 	match container_type:
-		"inventory", "hotbar", "brewing_inv":
+		"inventory", "brewing_inv":
 			if Globals.get(&"brewing_open"):
 				if Globals.move_to_brewing(item, slot_index):
 					print("moved to brewing station")
@@ -178,12 +178,11 @@ func handle_shift_click() -> void:
 			else:
 				Globals.move_to_hotbar(item, slot_index)
 				
-		"crafting", "brewing", "result", "brewing_result":
+		"hotbar", "crafting", "brewing", "result", "brewing_result":
 			if Globals.move_to_inventory(item, container_type, slot_index):
 				print("moved to inventory")
 				
 	_update_all_systems()
-
 
 func _update_all_systems() -> void:
 	Globals.inventory_updated.emit()

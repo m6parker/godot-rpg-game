@@ -183,14 +183,10 @@ func move_to_brewing(item: Resource, inventory_index: int) -> bool:
 
 
 func move_to_inventory(item: Resource, source_type: String, source_index: int) -> bool:
-	# check for empty slot
 	var open_slot_index = player_inventory.find(null)
-	
-	# if inventory is full
 	if open_slot_index == -1:
 		return false
 		
-	# move item in inventory
 	player_inventory[open_slot_index] = item
 	
 	match source_type:
@@ -202,9 +198,13 @@ func move_to_inventory(item: Resource, source_type: String, source_index: int) -
 			crafting_slots[source_index] = null
 		"brewing":
 			brewing_slots[source_index] = null
+		"hotbar":
+			hotbar_slots[source_index] = null
+			if equipped_slot_index == source_index:
+				equipped_item = null
+				equipped_slot_index = -1
 			
 	return true
-
 
 # ------------------ save / load ----------------------------
 
