@@ -450,6 +450,7 @@ zoom = Vector2(4, 4)
 position = Vector2(456, 202)
 script = ExtResource("10_07p0m")
 shop_menu = NodePath("../farm_shop_menu")
+use_dialogue = true
 shop_category = "farming"
 npc_id = "farm_merchant"
 can_wander = false

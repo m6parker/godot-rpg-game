@@ -1,12 +1,13 @@
 {
 	"shop_merchant": [
-		"test dialogue line one",
-		"test dialogue line two, test dialogue line two",
-		"test dialogue line three, test dialogue line three, test dialogue line three"
+		"this is the general shop",
+		"buy general items here"
 	],
 	"fishing_merchant": [
-		"one one one one",
-		"two two two two two two two two two two two two two two two two",
-		"three three three three three three three three three three three three three "
+		"good fish"
+	],
+	"farm_merchant": [
+		"welcome to my farm shop",
+		"i have seeds to sell"
 	]
 }
