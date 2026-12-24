@@ -8,6 +8,7 @@ class_name ItemData
 @export_enum("farming", "foraging", "brewing", "combat", "misc") var item_type: String = "misc"
 @export var quality: float = 0.0
 @export var price: int = 0
+@export var max_stack: int = 64
 
 func _init() -> void:
 	quality = snapped(randf(), 0.01)

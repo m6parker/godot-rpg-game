@@ -84,17 +84,58 @@ func _setup_inventory(size: int) -> void:
 	player_inventory.fill(null)
 
 
-func add_item(item_resource: Resource) -> bool:
-	# loop thru the player inventory 
+func add_item(item_resource: ItemData, amount: int = 1) -> bool:
+	if item_resource == null or amount <= 0:
+		return false
+
+	var remaining := amount
+	var changed := false
+
+	# merge items into stacks
 	for i in range(player_inventory.size()):
-		# check for empty slot
-		if player_inventory[i] == null:
-			print("adding ", item_resource)
-			#add the new item intothe slot and update ui
-			player_inventory[i] = item_resource
-			inventory_updated.emit()
+		var stack := player_inventory[i] as InventoryStack
+		if stack != null and stack.item != null and stack.item.item_name == item_resource.item_name:
+			var space := stack.item.max_stack - stack.count
+			if space > 0:
+				var to_add := mini(space, remaining)
+				stack.count += to_add
+				remaining -= to_add
+				changed = true
+				if remaining <= 0:
+					break
+
+	# leftovers into empty slots
+	while remaining > 0:
+		var empty_index := player_inventory.find(null)
+		if empty_index == -1:
+			break
+		var to_add := mini(item_resource.max_stack, remaining)
+		var new_stack := InventoryStack.new()
+		new_stack.item = item_resource
+		new_stack.count = to_add
+		player_inventory[empty_index] = new_stack
+		remaining -= to_add
+		changed = true
+
+	if changed:
+		inventory_updated.emit()
+
+	return remaining == 0
+
+
+func can_fit_item(item_resource: ItemData, amount: int = 1) -> bool:
+	if item_resource == null or amount <= 0:
+		return false
+
+	var space := 0
+	for slot in player_inventory:
+		var stack := slot as InventoryStack
+		if stack == null:
+			space += item_resource.max_stack
+		elif stack.item != null and stack.item.item_name == item_resource.item_name:
+			space += maxi(0, stack.item.max_stack - stack.count)
+		if space >= amount:
 			return true
-	print("item not added")
 	return false
 	
 	
@@ -106,23 +147,38 @@ func increase_skill(skill_type: String) -> void:
 		skill_updated.emit()
 
 
-func equip_item(item: Resource, currently_equipped_index:int) -> void:
-	if item:
-		print("using item ", item.item_name)
-		equipped_item = item
+func equip_item(stack: Resource, currently_equipped_index: int) -> void:
+	var inv_stack := stack as InventoryStack
+	if inv_stack != null and inv_stack.item != null:
+		print("using item ", inv_stack.item.item_name)
+		equipped_item = inv_stack.item
 		equipped_slot_index = currently_equipped_index
 	else:
 		print("empty hotbar slot")
 		equipped_item = null
+		equipped_slot_index = -1
 		
 
-func get_equipped_item() -> Resource:
-	return equipped_item
+func get_equipped_item() -> ItemData:
+	return equipped_item as ItemData
 	
-func remove_equipped_item() -> void:
-	equipped_item = null
-	hotbar_slots[equipped_slot_index] = null
-	Globals.inventory_updated.emit()
+
+func remove_equipped_item(amount: int = 1) -> void:
+	if equipped_slot_index < 0 or equipped_slot_index >= hotbar_slots.size():
+		return
+
+	var stack := hotbar_slots[equipped_slot_index] as InventoryStack
+	if stack == null:
+		equipped_item = null
+		return
+
+	stack.count -= amount
+	if stack.count <= 0:
+		hotbar_slots[equipped_slot_index] = null
+		equipped_item = null
+		equipped_slot_index = -1
+
+	inventory_updated.emit()
 	
 
 func _process(delta: float) -> void:
@@ -148,13 +204,36 @@ func has_empty_inventory_slot() -> bool:
 	return player_inventory.find(null) != -1
 
 # ------------- shift clicking -----------------------
-func move_to_hotbar(item: Resource, inv_index: int) -> bool:
-	for i in range(hotbar_slots.size()):
-		if hotbar_slots[i] == null:
-			hotbar_slots[i] = item
-			player_inventory[inv_index] = null
-			return true
-	return false
+func _move_stack_into_array(source_array: Array, source_index: int, target_array: Array) -> bool:
+	var source_stack := source_array[source_index] as InventoryStack
+	if source_stack == null or source_stack.item == null:
+		return false
+
+	var moved_any := false
+
+	for i in range(target_array.size()):
+		var target_stack := target_array[i] as InventoryStack
+		if target_stack != null and target_stack.can_stack_with(source_stack):
+			var space := target_stack.item.max_stack - target_stack.count
+			var transfer := mini(space, source_stack.count)
+			target_stack.count += transfer
+			source_stack.count -= transfer
+			moved_any = true
+			if source_stack.count <= 0:
+				source_array[source_index] = null
+				return true
+
+	var empty_index := target_array.find(null)
+	if empty_index != -1:
+		target_array[empty_index] = source_stack
+		source_array[source_index] = null
+		return true
+
+	return moved_any
+
+
+func move_to_hotbar(_item: Resource, inv_index: int) -> bool:
+	return _move_stack_into_array(player_inventory, inv_index, hotbar_slots)
 
 func move_to_crafting(item: Resource, inv_index: int) -> bool:
 	for i in range(crafting_slots.size()):
@@ -167,7 +246,9 @@ func move_to_crafting(item: Resource, inv_index: int) -> bool:
 
 func move_to_brewing(item: Resource, inventory_index: int) -> bool:
 	# check if item is bottle
-	var filename = item.resource_path.get_file().get_basename().to_lower()
+	var stack := item as InventoryStack
+	var res: Resource = stack.item if stack != null else item
+	var filename = res.resource_path.get_file().get_basename().to_lower()
 	var is_bottle = "bottle" in filename
 
 	for i in range(brewing_slots.size()):
@@ -182,29 +263,30 @@ func move_to_brewing(item: Resource, inventory_index: int) -> bool:
 	return false
 
 
-func move_to_inventory(item: Resource, source_type: String, source_index: int) -> bool:
-	var open_slot_index = player_inventory.find(null)
-	if open_slot_index == -1:
-		return false
-		
-	player_inventory[open_slot_index] = item
-	
+func move_to_inventory(_item: Resource, source_type: String, source_index: int) -> bool:
+	var moved := false
 	match source_type:
-		"result":
-			crafting_result = null
-		"brewing_result":
-			brewing_result = null
-		"crafting":
-			crafting_slots[source_index] = null
-		"brewing":
-			brewing_slots[source_index] = null
 		"hotbar":
-			hotbar_slots[source_index] = null
-			if equipped_slot_index == source_index:
+			moved = _move_stack_into_array(hotbar_slots, source_index, player_inventory)
+			if moved and hotbar_slots[source_index] == null and equipped_slot_index == source_index:
 				equipped_item = null
 				equipped_slot_index = -1
-			
-	return true
+		"crafting":
+			moved = _move_stack_into_array(crafting_slots, source_index, player_inventory)
+		"brewing":
+			moved = _move_stack_into_array(brewing_slots, source_index, player_inventory)
+		"result":
+			var res_stack := crafting_result as InventoryStack
+			if res_stack != null and add_item(res_stack.item, res_stack.count):
+				crafting_result = null
+				moved = true
+		"brewing_result":
+			var res_stack := brewing_result as InventoryStack
+			if res_stack != null and add_item(res_stack.item, res_stack.count):
+				brewing_result = null
+				moved = true
+	return moved
+
 
 # ------------------ save / load ----------------------------
 
@@ -383,31 +465,49 @@ func _deferred_ui_refresh(should_reposition_player: bool = false) -> void:
 	gold_changed.emit(playerStats.get("gold", 0))
 
 
-# turns [Resource, null, ToolResource] into ["acorn", "", "iron_pickaxe"] 
+# turns [InventoryStack, null] into [{"name": "acorn", "count": 3}, null]
 func _inventory_to_paths(inventory_array: Array) -> Array:
-	var name_array: Array = []
-	for item in inventory_array: 
-		if item and "item_name" in item and item.item_name != "":
-			name_array.append(item.item_name)
+	var saved_array: Array = []
+	for slot in inventory_array:
+		var stack := slot as InventoryStack
+		if stack != null and stack.item != null and stack.item.item_name != "":
+			saved_array.append({
+				"name": stack.item.item_name,
+				"count": stack.count
+			})
 		else:
-			name_array.append("")
-	return name_array
+			saved_array.append(null)
+	return saved_array
 
 
-# turns ["acorn", "", "iron_pickaxe"] back into resources (items or tools)
-func _paths_to_inventory(name_array: Array, fixed_size: int) -> Array:
+# turns [{"name": "acorn", "count": 3}, null] back into InventoryStack entries
+func _paths_to_inventory(saved_array: Array, fixed_size: int) -> Array:
 	var new_inventory: Array = []
 	new_inventory.resize(fixed_size)
 	new_inventory.fill(null)
-	
-	for i in range(min(name_array.size(), fixed_size)):
-		var item_name = name_array[i]
-		if item_name != "":
-			new_inventory[i] = create_any_item_by_name(item_name)
-			
+
+	for i in range(mini(saved_array.size(), fixed_size)):
+		var entry = saved_array[i]
+		if entry is Dictionary:
+			var item_name: String = entry.get("name", "")
+			var count: int = int(entry.get("count", 1))
+			var item_res := create_any_item_by_name(item_name) as ItemData
+			if item_res != null:
+				var stack := InventoryStack.new()
+				stack.item = item_res
+				stack.count = count
+				new_inventory[i] = stack
+		elif entry is String and entry != "":
+			var item_res := create_any_item_by_name(entry) as ItemData
+			if item_res != null:
+				var stack := InventoryStack.new()
+				stack.item = item_res
+				stack.count = 1
+				new_inventory[i] = stack
+
 	return new_inventory
 
-# creates tools and items from jusdt the name
+# creates tools and items from just the name
 func create_any_item_by_name(name_id: String) -> Resource:
 	if name_id == "":
 		return null
@@ -441,4 +541,3 @@ func create_any_item_by_name(name_id: String) -> Resource:
 		return tool_item
 		
 	return null
-	

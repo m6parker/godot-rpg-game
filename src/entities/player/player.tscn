@@ -578,6 +578,16 @@ grow_vertical = 2
 texture = ExtResource("12_ebec5")
 expand_mode = 1
 
+[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot" unique_id=491802498]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 4.0
+offset_right = 24.0
+offset_bottom = 27.0
+theme_override_fonts/font = ExtResource("12_p2qdy")
+theme_override_font_sizes/font_size = 22
+text = "0"
+
 [node name="item_slot2" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1542478168]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
@@ -609,6 +619,16 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("12_ebec5")
 expand_mode = 1
+
+[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot2" unique_id=995181038]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 4.0
+offset_right = 24.0
+offset_bottom = 27.0
+theme_override_fonts/font = ExtResource("12_p2qdy")
+theme_override_font_sizes/font_size = 22
+text = "0"
 
 [node name="item_slot3" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=820120319]
 self_modulate = Color(1, 1, 1, 0.27450982)
@@ -642,6 +662,16 @@ grow_vertical = 2
 texture = ExtResource("12_ebec5")
 expand_mode = 1
 
+[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot3" unique_id=578239695]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 4.0
+offset_right = 24.0
+offset_bottom = 27.0
+theme_override_fonts/font = ExtResource("12_p2qdy")
+theme_override_font_sizes/font_size = 22
+text = "0"
+
 [node name="item_slot4" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1712741286]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
@@ -673,6 +703,16 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("12_ebec5")
 expand_mode = 1
+
+[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot4" unique_id=249930911]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 4.0
+offset_right = 24.0
+offset_bottom = 27.0
+theme_override_fonts/font = ExtResource("12_p2qdy")
+theme_override_font_sizes/font_size = 22
+text = "0"
 
 [node name="item_slot5" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1023734546]
 self_modulate = Color(1, 1, 1, 0.27450982)
@@ -706,6 +746,16 @@ grow_vertical = 2
 texture = ExtResource("12_ebec5")
 expand_mode = 1
 
+[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot5" unique_id=1738879729]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 4.0
+offset_right = 24.0
+offset_bottom = 27.0
+theme_override_fonts/font = ExtResource("12_p2qdy")
+theme_override_font_sizes/font_size = 22
+text = "0"
+
 [node name="item_slot6" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1531857010]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
@@ -737,6 +787,16 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("12_ebec5")
 expand_mode = 1
+
+[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot6" unique_id=1099444742]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 4.0
+offset_right = 24.0
+offset_bottom = 27.0
+theme_override_fonts/font = ExtResource("12_p2qdy")
+theme_override_font_sizes/font_size = 22
+text = "0"
 
 [node name="item_slot7" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1243689147]
 self_modulate = Color(1, 1, 1, 0.27450982)
@@ -770,6 +830,16 @@ grow_vertical = 2
 texture = ExtResource("12_ebec5")
 expand_mode = 1
 
+[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot7" unique_id=1707068636]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 4.0
+offset_right = 24.0
+offset_bottom = 27.0
+theme_override_fonts/font = ExtResource("12_p2qdy")
+theme_override_font_sizes/font_size = 22
+text = "0"
+
 [node name="item_slot8" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=2113873614]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
@@ -802,6 +872,16 @@ grow_vertical = 2
 texture = ExtResource("12_ebec5")
 expand_mode = 1
 
+[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot8" unique_id=900748427]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 4.0
+offset_right = 24.0
+offset_bottom = 27.0
+theme_override_fonts/font = ExtResource("12_p2qdy")
+theme_override_font_sizes/font_size = 22
+text = "0"
+
 [node name="item_slot9" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1821830100]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
@@ -833,6 +913,16 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("12_ebec5")
 expand_mode = 1
+
+[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot9" unique_id=903816620]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 4.0
+offset_right = 24.0
+offset_bottom = 27.0
+theme_override_fonts/font = ExtResource("12_p2qdy")
+theme_override_font_sizes/font_size = 22
+text = "0"
 
 [node name="next_button" type="TextureButton" parent="CanvasLayer/notebook/inventory_page" unique_id=457125181]
 texture_filter = 1

@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dvuhg2u6r7eyr" path="res://src/ui/hotbar.gd" id="2_803dx"]
 [ext_resource type="Script" uid="uid://l6gnhxeie2w" path="res://src/ui/item_slot.gd" id="3_tsqsx"]
 [ext_resource type="Texture2D" uid="uid://sbj0brnsmgrn" path="res://assets/ui/hover_sprite.png" id="4_r6dh6"]
+[ext_resource type="FontFile" uid="uid://cr5g1xc8awllf" path="res://assets/fonts/Pixel Game.otf" id="5_tup8c"]
 
 [node name="Hotbar" type="CanvasLayer" unique_id=2035730686]
 
@@ -80,6 +81,16 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("4_r6dh6")
 
+[node name="count_label" type="Label" parent="hotbar/MarginContainer/hotbar/hotbar_slot" unique_id=1726805072]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 8.0
+offset_right = 32.0
+offset_bottom = 31.0
+theme_override_fonts/font = ExtResource("5_tup8c")
+theme_override_font_sizes/font_size = 22
+text = "0"
+
 [node name="hotbar_slot2" type="Panel" parent="hotbar/MarginContainer/hotbar" unique_id=1275260271]
 self_modulate = Color(1, 1, 1, 0)
 custom_minimum_size = Vector2(79, 85)
@@ -112,6 +123,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("4_r6dh6")
+
+[node name="count_label" type="Label" parent="hotbar/MarginContainer/hotbar/hotbar_slot2" unique_id=734601927]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 8.0
+offset_right = 32.0
+offset_bottom = 31.0
+theme_override_fonts/font = ExtResource("5_tup8c")
+theme_override_font_sizes/font_size = 22
+text = "0"
 
 [node name="hotbar_slot3" type="Panel" parent="hotbar/MarginContainer/hotbar" unique_id=301524759]
 self_modulate = Color(1, 1, 1, 0)
@@ -146,6 +167,16 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("4_r6dh6")
 
+[node name="count_label" type="Label" parent="hotbar/MarginContainer/hotbar/hotbar_slot3" unique_id=1525982660]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 8.0
+offset_right = 32.0
+offset_bottom = 31.0
+theme_override_fonts/font = ExtResource("5_tup8c")
+theme_override_font_sizes/font_size = 22
+text = "0"
+
 [node name="hotbar_slot4" type="Panel" parent="hotbar/MarginContainer/hotbar" unique_id=310382799]
 self_modulate = Color(1, 1, 1, 0)
 custom_minimum_size = Vector2(79, 85)
@@ -178,3 +209,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("4_r6dh6")
+
+[node name="count_label" type="Label" parent="hotbar/MarginContainer/hotbar/hotbar_slot4" unique_id=627419693]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 8.0
+offset_right = 32.0
+offset_bottom = 31.0
+theme_override_fonts/font = ExtResource("5_tup8c")
+theme_override_font_sizes/font_size = 22
+text = "0"

@@ -2,6 +2,7 @@ extends Panel
 
 @onready var icon: TextureRect = $icon if has_node("icon") else null
 @onready var hover_sprite: CanvasItem = $hover_sprite if has_node("hover_sprite") else null
+@onready var count_label: Label = $count_label if has_node("count_label") else null
 @export var container_type: String = "inventory"
 @export var slot_index: int = -1
 var is_dragging := false
@@ -11,6 +12,26 @@ var is_hovered_with_drag := false
 func _ready() -> void:
 	if icon:
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if count_label:
+		count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _extract_item(data: Variant) -> ItemData:
+	if data is InventoryStack:
+		return (data as InventoryStack).item
+	return data as ItemData
+
+
+func _extract_stack(data: Variant) -> InventoryStack:
+	if data is InventoryStack:
+		return data as InventoryStack
+	var item_res := data as ItemData
+	if item_res != null:
+		var stack := InventoryStack.new()
+		stack.item = item_res
+		stack.count = 1
+		return stack
+	return null
 
 
 # see what player is trying to interact with
@@ -33,40 +54,44 @@ func get_target_array() -> Array:
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	var current_array = get_target_array()
-	var item_resource = null
-	
+	var slot_entry = null
+
 	if container_type == "result":
-		item_resource = Globals.crafting_result
+		slot_entry = Globals.crafting_result
 	elif container_type == "brewing_result":
-		item_resource = Globals.brewing_result
+		slot_entry = Globals.brewing_result
 	else:
 		if slot_index < 0 or slot_index >= current_array.size():
 			return null
-		item_resource = current_array[slot_index]
+		slot_entry = current_array[slot_index]
 
-	if item_resource == null: 
+	var item_resource := _extract_item(slot_entry)
+	if item_resource == null:
 		return null
 
 	is_dragging = true
-	
+
 	# show item being moved under cursor
 	var preview = TextureRect.new()
 	preview.texture = item_resource.item_texture
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	preview.size = icon.size
-	
+	if icon:
+		preview.size = icon.size
+	else:
+		preview.size = size
+
 	var preview_container = Control.new()
 	preview_container.add_child(preview)
 	preview.position = -preview.size / 2
 	set_drag_preview(preview_container)
-	
+
 	if icon:
 		icon.modulate.a = 0.2
-	
+
 	return {
 		"origin_node": self,
-		"item_data": item_resource,
+		"item_data": slot_entry,
 		"origin_slot_index": slot_index
 	}
 
@@ -74,28 +99,29 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	if container_type == "result" or container_type == "brewing_result":
 		return false
-		
+
 	var valid_data = data is Dictionary and data.has("origin_node") and data.has("item_data")
 	if not valid_data:
 		return false
-	
+
+	var drag_item := _extract_item(data["item_data"])
 	if owner and owner.has_method("validate_slot_drop"):
-		if not owner.validate_slot_drop(container_type, slot_index, data["item_data"]):
+		if not owner.validate_slot_drop(container_type, slot_index, drag_item):
 			return false
-			
+
 	if not is_hovered_with_drag:
 		_show_hover_visuals()
-	
+
 	return true
 
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:
 	var origin_node = data["origin_node"]
 	var item_to_move = data["item_data"]
-	
+
 	var target_array = get_target_array()
 	var origin_array = origin_node.get_target_array()
-	
+
 	if container_type == "result" or container_type == "brewing_result":
 		return
 
@@ -103,8 +129,29 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 		print_debug("Error: Slot index out of bounds for the target array.")
 		return
 
+	var origin_stack := _extract_stack(item_to_move)
+	var target_stack := target_array[slot_index] as InventoryStack
+
+	# Merge matching stacks when dragging between slots
+	if origin_stack != null and target_stack != null and origin_node != self:
+		if target_stack.can_stack_with(origin_stack):
+			var space := target_stack.item.max_stack - target_stack.count
+			var transfer := mini(space, origin_stack.count)
+			target_stack.count += transfer
+			origin_stack.count -= transfer
+			if origin_stack.count <= 0:
+				if origin_node.container_type == "result":
+					Globals.crafting_result = null
+				elif origin_node.container_type == "brewing_result":
+					Globals.brewing_result = null
+				else:
+					origin_array[origin_node.slot_index] = null
+			_hide_hover_visuals()
+			_update_all_systems()
+			return
+
 	var item_already_here = target_array[slot_index]
-	target_array[slot_index] = item_to_move
+	target_array[slot_index] = origin_stack if origin_stack != null else item_to_move
 	if origin_node.container_type == "result":
 		Globals.crafting_result = null
 	elif origin_node.container_type == "brewing_result":
@@ -128,33 +175,42 @@ func _notification(what: int) -> void:
 		if is_dragging:
 			is_dragging = false
 			if not get_viewport().gui_is_drag_successful():
-				if icon: 
+				if icon:
 					icon.modulate.a = 1.0
 
 
 func _show_hover_visuals() -> void:
 	is_hovered_with_drag = true
-	if hover_sprite: 
+	if hover_sprite:
 		hover_sprite.show()
 
 
 func _hide_hover_visuals() -> void:
 	is_hovered_with_drag = false
-	if hover_sprite: 
+	if hover_sprite:
 		hover_sprite.hide()
 
 
 func display_item(data: Variant) -> void:
-	if icon == null: 
+	if icon == null:
 		return
-		
-	if data is ItemData or data != null:
-		icon.texture = data.item_texture
+
+	var stack := data as InventoryStack
+	var item_res := _extract_item(data)
+	if item_res != null:
+		icon.texture = item_res.item_texture
 		icon.modulate.a = 1.0
 		icon.show()
+		if count_label:
+			var amt := stack.count if stack != null else 1
+			count_label.text = str(amt) if amt > 1 else ""
+			count_label.visible = amt > 1
 	else:
 		icon.texture = null
 		icon.hide()
+		if count_label:
+			count_label.text = ""
+			count_label.hide()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -165,7 +221,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func handle_shift_click() -> void:
 	var item = get_item_in_this_slot()
-	if item == null: 
+	if item == null:
 		return
 
 	match container_type:
@@ -177,12 +233,13 @@ func handle_shift_click() -> void:
 				print("moved to crafting station")
 			else:
 				Globals.move_to_hotbar(item, slot_index)
-				
+
 		"hotbar", "crafting", "brewing", "result", "brewing_result":
 			if Globals.move_to_inventory(item, container_type, slot_index):
 				print("moved to inventory")
-				
+
 	_update_all_systems()
+
 
 func _update_all_systems() -> void:
 	Globals.inventory_updated.emit()
@@ -190,7 +247,7 @@ func _update_all_systems() -> void:
 		Globals.crafting_updated.emit()
 	if Globals.has_signal("brewing_updated"):
 		Globals.brewing_updated.emit()
-		
+
 
 func get_item_in_this_slot() -> Resource:
 	match container_type:
@@ -208,7 +265,8 @@ func get_item_in_this_slot() -> Resource:
 			return Globals.player_inventory[slot_index] if slot_index < Globals.player_inventory.size() else null
 		_:
 			return null
-			
+
+
 # shows which hotbar slot is equipped
 func set_equipped_visual(is_equipped: bool) -> void:
 	if hover_sprite:
