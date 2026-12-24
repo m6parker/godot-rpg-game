@@ -71,6 +71,8 @@ func _on_item_collected(area: Area2D) -> void:
 
 	if added and data != null:
 		print("picking up item!")
+		if "drop_id" in area and area.drop_id != "":
+			Globals.mark_world_item_collected(area.drop_id)
 		area.collect()
 
 		Globals.inventory_updated.emit()

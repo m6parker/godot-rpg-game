@@ -117,11 +117,20 @@ func drop_item_from_slot(source_type: String, source_index: int) -> void:
 		drop_pos = player.global_position + facing_offset + Vector2(randf_range(-8.0, 8.0), randf_range(6.0, 16.0))
 
 	var parent := get_tree().current_scene if get_tree().current_scene != null else get_tree().root
-	var dropped := WORLD_ITEM_SCENE.instantiate()
-	parent.add_child(dropped)
+	var drop_parent := parent.get_node_or_null("DroppedItems")
+	if drop_parent == null:
+		drop_parent = parent
+
+	var drop_id := str(Time.get_ticks_usec()) + "_" + str(randi())
+	var dropped := WORLD_ITEM_SCENE.instantiate() as Node2D
+	dropped.add_to_group("dropped_item")
+	drop_parent.add_child(dropped)
 	dropped.global_position = drop_pos
-	dropped.z_index = 10
-	dropped.call("setup_from_stack", stack, 0.5)
+	dropped.z_index = 2
+	dropped.set("drop_id", drop_id)
+	dropped.call("setup_from_stack", stack, 0.5, drop_id)
+	var scene_key := world if parent == get_tree().current_scene and world != "" else _get_scene_state_key(parent)
+	register_dropped_world_item(dropped, stack, drop_id, scene_key)
 
 	inventory_updated.emit()
 	if source_type == "hotbar" and has_signal("hotbar_updated"):
@@ -130,7 +139,6 @@ func drop_item_from_slot(source_type: String, source_index: int) -> void:
 		crafting_updated.emit()
 	if has_signal("brewing_updated"):
 		brewing_updated.emit()
-
 
 func add_stack(stack: InventoryStack) -> bool:
 	if stack == null or stack.item == null or stack.count <= 0:
@@ -622,7 +630,174 @@ func load_game() -> void:
 		else:
 			print("JSON Parse Error: ", json.get_error_message(), " at line ", json.get_error_line())
 
+func _get_scene_state_key(scene: Node = null) -> String:
+	var target := scene if scene != null else get_tree().current_scene
+	if target == get_tree().current_scene and world != "":
+		return world
+	if target == null:
+		return world
+	if target.scene_file_path != "":
+		return target.scene_file_path
+	return target.name
 
+
+func _ensure_scene_world_state(scene_key: String) -> Dictionary:
+	if not world_states.has(scene_key) or not (world_states[scene_key] is Dictionary):
+		world_states[scene_key] = {
+			"cells": {},
+			"tilled_soil": [],
+			"dropped_items": [],
+			"collected_ids": []
+		}
+	var state: Dictionary = world_states[scene_key]
+	if not state.has("dropped_items") or not (state["dropped_items"] is Array):
+		state["dropped_items"] = []
+	if not state.has("collected_ids") or not (state["collected_ids"] is Array):
+		state["collected_ids"] = []
+	return state
+
+
+func register_dropped_world_item(node: Node2D, stack: InventoryStack, drop_id: String, scene_key: String = "") -> void:
+	var key := scene_key if scene_key != "" else _get_scene_state_key()
+	var state := _ensure_scene_world_state(key)
+	var items: Array = state["dropped_items"]
+
+	var quality := 0.0
+	if stack != null and stack.item != null and "quality" in stack.item:
+		quality = float(stack.item.quality)
+
+	for entry in items:
+		if entry is Dictionary and entry.get("id", "") == drop_id:
+			entry["x"] = node.global_position.x
+			entry["y"] = node.global_position.y
+			entry["count"] = stack.count
+			entry["quality"] = quality
+			return
+
+	items.append({
+		"id": drop_id,
+		"name": stack.item.item_name,
+		"count": stack.count,
+		"quality": quality,
+		"x": node.global_position.x,
+		"y": node.global_position.y
+	})
+
+
+func mark_world_item_collected(drop_id: String, scene_key: String = "") -> void:
+	if drop_id == "":
+		return
+	var key := scene_key if scene_key != "" else _get_scene_state_key()
+	var state := _ensure_scene_world_state(key)
+
+	var collected: Array = state["collected_ids"]
+	if not collected.has(drop_id):
+		collected.append(drop_id)
+
+	var items: Array = state["dropped_items"]
+	for i in range(items.size() - 1, -1, -1):
+		var entry = items[i]
+		if entry is Dictionary and entry.get("id", "") == drop_id:
+			items.remove_at(i)
+
+
+func capture_scene_dropped_items(scene: Node = null, scene_key_override: String = "") -> void:
+	var target := scene if scene != null else get_tree().current_scene
+	if target == null:
+		return
+
+	var key := scene_key_override if scene_key_override != "" else _get_scene_state_key(target)
+	var state := _ensure_scene_world_state(key)
+	var collected: Array = state["collected_ids"]
+	var captured: Array = []
+	var seen_ids := {}
+
+	for node in get_tree().get_nodes_in_group("dropped_item"):
+		if not is_instance_valid(node) or not (node is Node2D):
+			continue
+		if target != null and not target.is_ancestor_of(node):
+			continue
+
+		var drop_id: String = node.get("drop_id") if "drop_id" in node else ""
+		if drop_id == "" or collected.has(drop_id):
+			continue
+
+		var stack: InventoryStack = node.call("get_stack_data") if node.has_method("get_stack_data") else null
+		if stack == null or stack.item == null:
+			continue
+
+		var quality := float(stack.item.quality) if "quality" in stack.item else 0.0
+		seen_ids[drop_id] = true
+		captured.append({
+			"id": drop_id,
+			"name": stack.item.item_name,
+			"count": stack.count,
+			"quality": quality,
+			"x": (node as Node2D).global_position.x,
+			"y": (node as Node2D).global_position.y
+		})
+
+	if not captured.is_empty():
+		state["dropped_items"] = captured
+	else:
+		# keep uncollected entries
+		var existing: Array = state.get("dropped_items", [])
+		var kept: Array = []
+		for entry in existing:
+			if entry is Dictionary:
+				var eid: String = entry.get("id", "")
+				if eid != "" and not collected.has(eid):
+					kept.append(entry)
+		state["dropped_items"] = kept
+
+func restore_scene_dropped_items(scene: Node = null, scene_key_override: String = "") -> void:
+	var target := scene if scene != null else get_tree().current_scene
+	if target == null:
+		return
+
+	var key := scene_key_override if scene_key_override != "" else _get_scene_state_key(target)
+	if not world_states.has(key) or not (world_states[key] is Dictionary):
+		return
+
+	var state: Dictionary = world_states[key]
+	var collected: Array = state.get("collected_ids", [])
+	var items: Array = state.get("dropped_items", [])
+
+	for existing in get_tree().get_nodes_in_group("dropped_item"):
+		if is_instance_valid(existing) and target.is_ancestor_of(existing):
+			existing.queue_free()
+
+	var drop_parent := target.get_node_or_null("DroppedItems")
+	if drop_parent == null:
+		drop_parent = target
+
+	for entry in items:
+		if not (entry is Dictionary):
+			continue
+		var drop_id: String = entry.get("id", "")
+		if drop_id == "" or collected.has(drop_id):
+			continue
+
+		var item_name: String = entry.get("name", "")
+		var item_res := create_any_item_by_name(item_name) as ItemData
+		if item_res == null:
+			continue
+		if "quality" in item_res:
+			item_res.quality = float(entry.get("quality", 0.0))
+
+		var stack := InventoryStack.new()
+		stack.item = item_res
+		stack.count = int(entry.get("count", 1))
+
+		var dropped := WORLD_ITEM_SCENE.instantiate() as Node2D
+		dropped.add_to_group("dropped_item")
+		drop_parent.add_child(dropped)
+		dropped.z_index = 2
+		dropped.global_position = Vector2(float(entry.get("x", 0.0)), float(entry.get("y", 0.0)))
+		dropped.set("drop_id", drop_id)
+		dropped.call("setup_from_stack", stack, 0.0, drop_id)
+		
+			
 func _deferred_ui_refresh(should_reposition_player: bool = false) -> void:
 	await get_tree().process_frame
 	if should_reposition_player:

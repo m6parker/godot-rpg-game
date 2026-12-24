@@ -10,7 +10,7 @@ extends Area2D
 var runtime_data: ItemData
 var stack_override: InventoryStack = null
 var can_pickup: bool = true
-
+var drop_id: String = ""
 
 func _ready() -> void:
 	if not Engine.is_editor_hint():
@@ -27,9 +27,14 @@ func _ready() -> void:
 			print("worldItem '" + item_key_name + "' failed to pull from ItemDatabase!")
 
 
-func setup_from_stack(stack: InventoryStack, delay_pickup: float = 0.5) -> void:
+func setup_from_stack(stack: InventoryStack, delay_pickup: float = 0.5, custom_drop_id: String = "") -> void:
 	if stack == null or stack.item == null:
 		return
+	if custom_drop_id != "":
+		drop_id = custom_drop_id
+	elif drop_id == "":
+		drop_id = str(Time.get_ticks_usec()) + "_" + str(randi())
+
 	stack_override = stack
 	runtime_data = stack.item
 	if runtime_data.item_name != "":
@@ -39,6 +44,8 @@ func setup_from_stack(stack: InventoryStack, delay_pickup: float = 0.5) -> void:
 	if delay_pickup > 0.0:
 		can_pickup = false
 		await get_tree().create_timer(delay_pickup).timeout
+		if not is_inside_tree():
+			return
 		can_pickup = true
 
 

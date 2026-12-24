@@ -79,6 +79,8 @@ const CROP_DATABASE: Dictionary = {
 }
 
 func _ready() -> void:
+	Globals.world = "World"
+	Globals.restore_scene_dropped_items.call_deferred(self, "World")
 	if crop_interactable == null:
 		push_warning("CropInteractable node not found under world scene.")
 
@@ -113,14 +115,20 @@ func find_crop_in_database(coords: Vector2i, source_id: int) -> Variant:
 	return null
 
 func save_world_state() -> void:
-	var world_name = Globals.world
-	var saved_cells = {}
+	var world_name := "World"
+	Globals.capture_scene_dropped_items(self, world_name)
+
+	var existing_state: Dictionary = {}
+	if Globals.world_states.has(world_name) and Globals.world_states[world_name] is Dictionary:
+		existing_state = Globals.world_states[world_name]
+
+	var saved_cells := {}
 
 	# save everything thats growing
 	for cell in regrow_timers.keys():
 		var timer_data = regrow_timers[cell]
 		var cell_key = str(cell.x) + "," + str(cell.y)
-		
+
 		var layer_name = "crops"
 		if timer_data["layer"] == harvestables_tile_map_layer:
 			layer_name = "harvestables"
@@ -135,17 +143,17 @@ func save_world_state() -> void:
 			"empty_coords": [timer_data["empty_coords"].x, timer_data["empty_coords"].y],
 			"full_coords": [timer_data["full_coords"].x, timer_data["full_coords"].y]
 		}
-	
+
 	# check layers for fully grown or harvested plants
 	for cell in crops_tile_map_layer.get_used_cells():
 		var cell_key = str(cell.x) + "," + str(cell.y)
 		if saved_cells.has(cell_key):
 			continue
-			
+
 		var coords = crops_tile_map_layer.get_cell_atlas_coords(cell)
 		var source_id = crops_tile_map_layer.get_cell_source_id(cell)
 		var crop_data = find_crop_in_database(coords, source_id)
-		
+
 		if crop_data != null:
 			var is_harvested = (coords == crop_data["empty_coords"])
 			saved_cells[cell_key] = {
@@ -162,11 +170,11 @@ func save_world_state() -> void:
 		var cell_key = str(cell.x) + "," + str(cell.y)
 		if saved_cells.has(cell_key):
 			continue
-			
+
 		var coords = harvestables_tile_map_layer.get_cell_atlas_coords(cell)
 		var source_id = harvestables_tile_map_layer.get_cell_source_id(cell)
 		var crop_data = find_crop_in_database(coords, source_id)
-		
+
 		if crop_data != null:
 			var is_harvested = (coords == crop_data["empty_coords"])
 			saved_cells[cell_key] = {
@@ -179,41 +187,46 @@ func save_world_state() -> void:
 			}
 
 	# save soil
-	var saved_soil = []
+	var saved_soil := []
 	for cell in soil_tile_map_layer.get_used_cells():
 		var tile_data = soil_tile_map_layer.get_cell_tile_data(cell)
 		if tile_data and tile_data.get_custom_data("is_soil") == true:
 			saved_soil.append([cell.x, cell.y])
 
+	var saved_drops: Array = existing_state.get("dropped_items", [])
+	var saved_collected: Array = existing_state.get("collected_ids", [])
+
 	Globals.world_states[world_name] = {
 		"cells": saved_cells,
-		"tilled_soil": saved_soil
+		"tilled_soil": saved_soil,
+		"dropped_items": saved_drops.duplicate(true),
+		"collected_ids": saved_collected.duplicate(true)
 	}
 
 # restart timers and add tiles to layer
 func load_world_state() -> void:
-	var world_name = Globals.world
+	var world_name := "World"
 	if not Globals.world_states.has(world_name):
-		return 
-		
+		return
+
 	var state = Globals.world_states[world_name]
 	var saved_cells = state.get("cells", {})
-	
+
 	regrow_timers.clear()
 	crops_tile_map_layer.clear()
-	harvestables_tile_map_layer.clear() 
-	
+	harvestables_tile_map_layer.clear()
+
 	# till saved soil before replanting crops
 	var saved_soil = state.get("tilled_soil", [])
 	for cell_arr in saved_soil:
 		var soil_cell = Vector2i(cell_arr[0], cell_arr[1])
 		soil_tile_map_layer.set_cell(soil_cell, SOIL_TILESET_SOURCE_ID, SOIL_ATLAS_COORDS)
-	
+
 	for cell_key in saved_cells.keys():
 		var coords_arr = cell_key.split(",")
 		var cell = Vector2i(int(coords_arr[0]), int(coords_arr[1]))
 		var data = saved_cells[cell_key]
-		
+
 		var target_layer = crops_tile_map_layer
 		if data["layer"] == "harvestables":
 			target_layer = harvestables_tile_map_layer
@@ -224,9 +237,9 @@ func load_world_state() -> void:
 		if is_growing:
 			var mid = Vector2i(data["middle_coords"][0], data["middle_coords"][1])
 			var emp = Vector2i(data["empty_coords"][0], data["empty_coords"][1])
-			var ful = Vector2i(data["full_coords"][0], data["full_coords"][1])
+			var ful = Vector2i(data["full_coords"][0], data["full_coords"].y if false else data["full_coords"][1])
 			var current_stage = int(data["stage"])
-			
+
 			regrow_timers[cell] = {
 				"time": float(data["time"]),
 				"stage": current_stage,
@@ -236,7 +249,7 @@ func load_world_state() -> void:
 				"empty_coords": emp,
 				"full_coords": ful
 			}
-			
+
 			var current_atlas = emp
 			if current_stage == 0:
 				current_atlas = get_seedling_coords_fallback(ful)
@@ -244,7 +257,7 @@ func load_world_state() -> void:
 				current_atlas = mid
 			elif current_stage == 2:
 				current_atlas = emp
-				
+
 			target_layer.set_cell(cell, source_id, current_atlas)
 		else:
 			var is_harvested = data.get("is_harvested", false)
@@ -259,13 +272,13 @@ func get_seedling_coords_fallback(full_coords: Vector2i) -> Vector2i:
 	for crop_pos in CROP_DATABASE:
 		if CROP_DATABASE[crop_pos]["full_coords"] == full_coords:
 			return CROP_DATABASE[crop_pos]["seedling"]
-	return Vector2i(0, 0) # Fallback baseline setup
+	return Vector2i(0, 0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
-		var equipped_item = Globals.get_equipped_item() 
+		var equipped_item = Globals.get_equipped_item()
 		var equipped_name = equipped_item.item_name if equipped_item else ""
-		
+
 		if equipped_name == "hoe":
 			try_till()
 		elif get_crop_data_by_seed(equipped_name) != null:
@@ -276,27 +289,27 @@ func _unhandled_input(event: InputEvent) -> void:
 func try_till() -> void:
 	var local_pos = soil_tile_map_layer.to_local(player.global_position)
 	var player_cell = soil_tile_map_layer.local_to_map(local_pos)
-	
+
 	if not is_valid_tilling_tile(player_cell):
 		print("Cannot till here!")
 		return
-		
+
 	# place soil tile on soil layer
 	soil_tile_map_layer.set_cell(player_cell, SOIL_TILESET_SOURCE_ID, SOIL_ATLAS_COORDS)
-	Globals.increase_skill("FARMING") 
+	Globals.increase_skill("FARMING")
 
 func is_valid_tilling_tile(cell: Vector2i) -> bool:
 	# check if already soil
 	var current_soil_data = soil_tile_map_layer.get_cell_tile_data(cell)
 	if current_soil_data != null and current_soil_data.get_custom_data("is_soil") == true:
 		return false # Already tillable soil
-		
+
 	# check if grass
 	if current_soil_data != null:
 		var is_tillable = current_soil_data.get_custom_data("is_tillable")
 		if not is_tillable:
 			return false
-			
+
 	return true
 
 func _process(delta: float) -> void:
@@ -305,7 +318,7 @@ func _process(delta: float) -> void:
 		regrow_timers[cell]["time"] -= delta
 		if regrow_timers[cell]["time"] <= 0:
 			advance_growth_stage(cell)
-			
+
 	sync_harvest_indicator()
 	# update highlight color
 	update_preview()
@@ -314,24 +327,24 @@ func update_preview() -> void:
 	var equipped_item = Globals.get_equipped_item()
 	var equipped_name = equipped_item.item_name if equipped_item else ""
 	var seed_crop_data = get_crop_data_by_seed(equipped_name)
-	
+
 	# hide preview if seeds or hoe is not equipped
 	if seed_crop_data == null and equipped_name != "hoe":
 		plant_preview.visible = false
 		return
-		
+
 	var local_pos = soil_tile_map_layer.to_local(player.global_position)
 	var player_cell = soil_tile_map_layer.local_to_map(local_pos)
 	var cell_local_pos = soil_tile_map_layer.map_to_local(player_cell)
 	plant_preview.global_position = soil_tile_map_layer.to_global(cell_local_pos)
-	
+
 	# valid check
 	var is_valid = false
 	if equipped_name == "hoe":
 		is_valid = is_valid_tilling_tile(player_cell)
 	else:
 		is_valid = is_valid_planting_tile(player_cell)
-		
+
 	plant_preview.visible = true
 	if is_valid:
 		plant_preview.modulate = Color(0, 1, 0, 0.5)
@@ -348,7 +361,7 @@ func is_valid_planting_tile(cell: Vector2i) -> bool:
 	var current_tile_coords = crops_tile_map_layer.get_cell_atlas_coords(cell)
 	if current_tile_coords != Vector2i(-1, -1) or regrow_timers.has(cell):
 		return false
-		
+
 	return true
 
 func find_harvestable_crop() -> Dictionary:
@@ -428,7 +441,7 @@ func harvest_tile(cell_coords: Vector2i, crop_info: Dictionary, target_layer: Ti
 		if key.to_lower() == item_name.to_lower().strip_edges():
 			target_item = ItemDatabase.items[key]
 			break
-			
+
 	if target_item == null:
 		push_error("error: '" + item_name + "' was not found in ItemDatabase!")
 		return
@@ -439,32 +452,32 @@ func harvest_tile(cell_coords: Vector2i, crop_info: Dictionary, target_layer: Ti
 
 	# revert to harvested empty
 	target_layer.set_cell(cell_coords, crop_info["source_id"], crop_info["empty_coords"])
-		
+
 	for i in range(crop_info["harvest_amount"]):
 		Globals.add_item(target_item)
-		
+
 	# growth cycle
 	regrow_timers[cell_coords] = {
 		"time": STAGE_GROWTH_TIME,
-		"stage": 2, 
+		"stage": 2,
 		"middle_coords": crop_info["middle_coords"],
 		"empty_coords": crop_info['empty_coords'],
 		"full_coords": crop_info["full_coords"],
 		"source_id": crop_info["source_id"],
 		"layer": target_layer
 	}
-	
+
 	Globals.increase_skill("FARMING")
 	print("skills: ", Globals.playerSkills)
-	
+
 func try_plant(crop_info: Dictionary) -> void:
 	var local_pos = crops_tile_map_layer.to_local(player.global_position)
 	var player_cell = crops_tile_map_layer.local_to_map(local_pos)
-	
+
 	if not is_valid_planting_tile(player_cell):
 		print("cannot plant here!")
 		return
-		
+
 	# plants start out in seedling stage
 	crops_tile_map_layer.set_cell(player_cell, crop_info["source_id"], crop_info["seedling"])
 	# plants will cycle thru the stages of growth
@@ -477,7 +490,7 @@ func try_plant(crop_info: Dictionary) -> void:
 		"source_id": crop_info["source_id"],
 		"layer": crops_tile_map_layer
 	}
-	
+
 	# remove seeds from inventory
 	Globals.remove_equipped_item()
 	Globals.increase_skill("FARMING")
@@ -485,22 +498,22 @@ func try_plant(crop_info: Dictionary) -> void:
 func advance_growth_stage(cell_coords: Vector2i) -> void:
 	var timer_data = regrow_timers[cell_coords]
 	var layer = timer_data["layer"]
-	
+
 	if timer_data["stage"] == 0:
 		layer.set_cell(cell_coords, timer_data["source_id"], timer_data["middle_coords"])
 		timer_data["stage"] = 1
-		timer_data["time"] = STAGE_GROWTH_TIME 
+		timer_data["time"] = STAGE_GROWTH_TIME
 	elif timer_data["stage"] == 1:
 		layer.set_cell(cell_coords, timer_data["source_id"], timer_data["empty_coords"])
 		timer_data["stage"] = 2
-		timer_data["time"] = STAGE_GROWTH_TIME 
+		timer_data["time"] = STAGE_GROWTH_TIME
 	elif timer_data["stage"] == 2:
 		layer.set_cell(cell_coords, timer_data["source_id"], timer_data["full_coords"])
 		regrow_timers.erase(cell_coords)
 
 # find crop based off seeds name
 func get_crop_data_by_seed(seed_name: String) -> Variant:
-	if seed_name == "": 
+	if seed_name == "":
 		return null
 	for crop_pos in CROP_DATABASE:
 		if CROP_DATABASE[crop_pos]["seed_name"] == seed_name:
