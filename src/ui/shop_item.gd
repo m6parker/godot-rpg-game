@@ -5,6 +5,8 @@ extends Control
 @onready var price_label: Label = $TextureRect/price_label
 @onready var desc_label: Label = $TextureRect/desc_label
 @onready var buy_button: TextureButton = $TextureRect/buy_button
+signal buy(item: ItemData)
+signal purchase_failed(reason: String)
 
 var current_item: ItemData 
 
@@ -23,21 +25,28 @@ func setup(item: ItemData) -> void:
 
 
 func _on_buy_button_pressed() -> void:
-	if current_item == null: 
+	if current_item == null:
 		return
-		
-	var price = 0
+
+	var price := 0
 	if "price" in current_item:
 		price = current_item.price
-	
+
 	if not Globals.can_afford(price):
+		purchase_failed.emit("broke!")
 		print("not enough gold!")
 		return
-		
-	if not Globals.has_empty_inventory_slot():
+
+	if not Globals.can_fit_item(current_item, 1):
+		purchase_failed.emit("inventory full!")
 		print("inventory is full!")
 		return
-		
+
+	if not Globals.add_item(current_item):
+		purchase_failed.emit("inventory full!")
+		print("inventory is full!")
+		return
+
 	Globals.deduct_gold(price)
-	Globals.add_item(current_item)
+	buy.emit(current_item)
 	#print("successfully bought: ", current_item.item_name)

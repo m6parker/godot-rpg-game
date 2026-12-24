@@ -157,3 +157,10 @@ func _on_farming_skill_button_pressed() -> void:
 	farming_info.visible = true
 	foraging_info.visible =false
 	brewing_info.visible = false
+
+func _on_shop_item_buy(item: ItemData) -> void:
+	var label := item.item_name if item != null and item.item_name != "" else "item"
+	show_notification("+1 " + label)
+
+func _on_shop_item_purchase_failed(reason: String) -> void:
+	show_notification(reason)

@@ -27,8 +27,22 @@ func load_shop_items() -> void:
 		
 
 func create_item_element(item_data: ItemData) -> void:
-	var item_element = ITEM_UI_SCENE.instantiate() 
+	var item_element = ITEM_UI_SCENE.instantiate()
 	list_container.add_child(item_element)
-	
+
 	if item_element.has_method("setup"):
 		item_element.setup(item_data)
+
+	var ui_manager := _get_ui_manager()
+	if ui_manager != null:
+		if item_element.has_signal("buy") and not item_element.buy.is_connected(ui_manager._on_shop_item_buy):
+			item_element.buy.connect(ui_manager._on_shop_item_buy)
+		if item_element.has_signal("purchase_failed") and not item_element.purchase_failed.is_connected(ui_manager._on_shop_item_purchase_failed):
+			item_element.purchase_failed.connect(ui_manager._on_shop_item_purchase_failed)
+
+
+func _get_ui_manager() -> CanvasLayer:
+	var player := get_tree().get_first_node_in_group("player")
+	if player != null and player.has_node("CanvasLayer"):
+		return player.get_node("CanvasLayer") as CanvasLayer
+	return null
