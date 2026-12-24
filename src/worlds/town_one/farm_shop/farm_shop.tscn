@@ -9,8 +9,8 @@
 [ext_resource type="Script" uid="uid://nc57djd8us0d" path="res://src/common/interactables.gd" id="6_07p0m"]
 [ext_resource type="Script" uid="uid://3cighwu2rp6t" path="res://src/common/door.gd" id="7_3loi5"]
 [ext_resource type="PackedScene" uid="uid://bta4oxeuiks27" path="res://src/entities/player/player.tscn" id="8_nl166"]
-[ext_resource type="Script" uid="uid://cisl0lr3txary" path="res://src/entities/npc/farmer_merchant.gd" id="9_e8r1m"]
 [ext_resource type="Texture2D" uid="uid://8nd5hnkjpubx" path="res://assets/entities/idle.png" id="10_4oq30"]
+[ext_resource type="Script" uid="uid://bx56loufshipv" path="res://src/entities/npc/merchant_npc.gd" id="10_07p0m"]
 [ext_resource type="Texture2D" uid="uid://edfe8xsufhla" path="res://assets/entities/player_spritesheet.png" id="11_07p0m"]
 [ext_resource type="PackedScene" uid="uid://du1tq7cqw643w" path="res://src/ui/menus/farm_shop_menu.tscn" id="12_4oq30"]
 
@@ -448,8 +448,11 @@ zoom = Vector2(4, 4)
 
 [node name="merchant" type="CharacterBody2D" parent="." unique_id=1302458185 node_paths=PackedStringArray("shop_menu")]
 position = Vector2(456, 202)
-script = ExtResource("9_e8r1m")
+script = ExtResource("10_07p0m")
 shop_menu = NodePath("../farm_shop_menu")
+shop_category = "farming"
+npc_id = "farm_merchant"
+can_wander = false
 
 [node name="interactable" type="Area2D" parent="merchant" unique_id=1318637413]
 z_index = 1
