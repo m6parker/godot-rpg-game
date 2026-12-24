@@ -21,23 +21,30 @@ func _update_slots() -> void:
 	$Panel/craft_button.disabled = !can_craft  
 
 
+func _extract_item(entry: Variant) -> ItemData:
+	if entry is InventoryStack:
+		return (entry as InventoryStack).item
+	return entry as ItemData
+
+
 func check_recipe() -> ItemData:
-	var names = []
-	for item in Globals.crafting_slots: 
+	var names: Array[String] = []
+	for entry in Globals.crafting_slots: 
+		var item := _extract_item(entry)
 		if item != null:
-			var item_name = item.item_name.to_lower().strip_edges()
-			names.append(item_name)
+			names.append(item.item_name.to_lower().strip_edges())
 	
-	if names.size() < 2: return null 
+	if names.size() < 2:
+		return null 
 	
 	names.sort() 
 	var recipe_key = ",".join(names) 
 
-	#check if the recipe is real 
+	# check if the recipe is real 
 	if RecipeManager.item_recipes.has(recipe_key):
 		var result_name = RecipeManager.item_recipes[recipe_key]
 		
-		#get the result of the recipe if its found
+		# get the result of the recipe if it's found
 		if ItemDatabase.items.has(result_name):
 			return ItemDatabase.items[result_name]
 		else:
@@ -46,12 +53,14 @@ func check_recipe() -> ItemData:
 	return null
 
 
-# returns an ItemData object from the database
 func _on_craft_button_pressed() -> void:
 	var result = check_recipe()
 	
 	if result != null:
-		Globals.crafting_result = result 
+		var result_stack := InventoryStack.new()
+		result_stack.item = result
+		result_stack.count = 1
+		Globals.crafting_result = result_stack
 		
 		# clear ingredients
 		Globals.crafting_slots[0] = null 

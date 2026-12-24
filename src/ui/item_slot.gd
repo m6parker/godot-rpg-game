@@ -225,16 +225,20 @@ func handle_shift_click() -> void:
 		return
 
 	match container_type:
-		"inventory", "brewing_inv":
+		"inventory", "hotbar", "brewing_inv":
 			if Globals.get(&"brewing_open"):
-				if Globals.move_to_brewing(item, slot_index):
+				if Globals.move_to_brewing(item, slot_index, container_type):
 					print("moved to brewing station")
-			elif Globals.get(&"crafting_open") and Globals.move_to_crafting(item, slot_index):
-				print("moved to crafting station")
+			elif Globals.get(&"crafting_open"):
+				if Globals.move_to_crafting(item, slot_index, container_type):
+					print("moved to crafting station")
+			elif container_type != "hotbar":
+				Globals.move_to_hotbar(item, slot_index, container_type)
 			else:
-				Globals.move_to_hotbar(item, slot_index)
+				if Globals.move_to_inventory(item, container_type, slot_index):
+					print("moved to inventory")
 
-		"hotbar", "crafting", "brewing", "result", "brewing_result":
+		"crafting", "brewing", "result", "brewing_result":
 			if Globals.move_to_inventory(item, container_type, slot_index):
 				print("moved to inventory")
 

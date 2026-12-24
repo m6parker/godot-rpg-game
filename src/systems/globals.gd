@@ -204,13 +204,37 @@ func has_empty_inventory_slot() -> bool:
 	return player_inventory.find(null) != -1
 
 # ------------- shift clicking -----------------------
+
+func _get_array_for_container(container_type: String) -> Array:
+	match container_type:
+		"inventory", "brewing_inv":
+			return player_inventory
+		"hotbar":
+			return hotbar_slots
+		"crafting":
+			return crafting_slots
+		"brewing":
+			return brewing_slots
+		_:
+			return []
+
+
+func _clear_equipped_if_hotbar_slot(slot_idx: int) -> void:
+	if equipped_slot_index == slot_idx and hotbar_slots[slot_idx] == null:
+		equipped_item = null
+		equipped_slot_index = -1
+
+
 func _move_stack_into_array(source_array: Array, source_index: int, target_array: Array) -> bool:
+	if source_index < 0 or source_index >= source_array.size():
+		return false
 	var source_stack := source_array[source_index] as InventoryStack
 	if source_stack == null or source_stack.item == null:
 		return false
 
 	var moved_any := false
 
+	# merge items into matching stacks
 	for i in range(target_array.size()):
 		var target_stack := target_array[i] as InventoryStack
 		if target_stack != null and target_stack.can_stack_with(source_stack):
@@ -223,6 +247,7 @@ func _move_stack_into_array(source_array: Array, source_index: int, target_array
 				source_array[source_index] = null
 				return true
 
+	# leftovers to empty slot
 	var empty_index := target_array.find(null)
 	if empty_index != -1:
 		target_array[empty_index] = source_stack
@@ -232,35 +257,97 @@ func _move_stack_into_array(source_array: Array, source_index: int, target_array
 	return moved_any
 
 
-func move_to_hotbar(_item: Resource, inv_index: int) -> bool:
-	return _move_stack_into_array(player_inventory, inv_index, hotbar_slots)
+func move_to_hotbar(_item: Resource, inv_index: int, source_type: String = "inventory") -> bool:
+	var source_array := _get_array_for_container(source_type)
+	if source_array.is_empty():
+		return false
+	return _move_stack_into_array(source_array, inv_index, hotbar_slots)
 
-func move_to_crafting(item: Resource, inv_index: int) -> bool:
-	for i in range(crafting_slots.size()):
-		if crafting_slots[i] == null:
-			crafting_slots[i] = item
-			player_inventory[inv_index] = null
+
+func move_to_crafting(_item: Resource, inv_index: int, source_type: String = "inventory") -> bool:
+	var source_array := _get_array_for_container(source_type)
+	if source_array.is_empty():
+		return false
+	var moved := _move_stack_into_array(source_array, inv_index, crafting_slots)
+	if moved and source_type == "hotbar":
+		_clear_equipped_if_hotbar_slot(inv_index)
+	return moved
+
+
+func _is_vessel_item(item: ItemData) -> bool:
+	if item == null:
+		return false
+	var lower_name := item.item_name.to_lower()
+	if lower_name == "" and item.resource_path != "":
+		lower_name = item.resource_path.get_file().get_basename().to_lower()
+	return "bottle" in lower_name or "vial" in lower_name or "flask" in lower_name
+
+
+func move_to_brewing(_item: Resource, inventory_index: int, source_type: String = "inventory") -> bool:
+	var source_array := _get_array_for_container(source_type)
+	if source_array.is_empty() or inventory_index < 0 or inventory_index >= source_array.size():
+		return false
+
+	var source_stack := source_array[inventory_index] as InventoryStack
+	if source_stack == null or source_stack.item == null:
+		return false
+
+	var is_vessel := _is_vessel_item(source_stack.item)
+
+	# send vessels to slot 2 only 
+	if is_vessel:
+		var vessel_slot_index := 2
+		if vessel_slot_index >= brewing_slots.size():
+			return false
+
+		var target_stack := brewing_slots[vessel_slot_index] as InventoryStack
+		if target_stack != null and target_stack.can_stack_with(source_stack):
+			var space := target_stack.item.max_stack - target_stack.count
+			var transfer := mini(space, source_stack.count)
+			target_stack.count += transfer
+			source_stack.count -= transfer
+			if source_stack.count <= 0:
+				source_array[inventory_index] = null
+				if source_type == "hotbar":
+					_clear_equipped_if_hotbar_slot(inventory_index)
 			return true
-	return false
 
+		if target_stack == null:
+			brewing_slots[vessel_slot_index] = source_stack
+			source_array[inventory_index] = null
+			if source_type == "hotbar":
+				_clear_equipped_if_hotbar_slot(inventory_index)
+			return true
 
-func move_to_brewing(item: Resource, inventory_index: int) -> bool:
-	# check if item is bottle
-	var stack := item as InventoryStack
-	var res: Resource = stack.item if stack != null else item
-	var filename = res.resource_path.get_file().get_basename().to_lower()
-	var is_bottle = "bottle" in filename
+		return false
 
-	for i in range(brewing_slots.size()):
-		if i == 2 and not is_bottle:
-			continue
-			
+	# ingredients in slot 0 and 1
+	var moved_any := false
+	for i in range(mini(2, brewing_slots.size())):
+		var target_stack := brewing_slots[i] as InventoryStack
+		if target_stack != null and target_stack.can_stack_with(source_stack):
+			var space := target_stack.item.max_stack - target_stack.count
+			var transfer := mini(space, source_stack.count)
+			target_stack.count += transfer
+			source_stack.count -= transfer
+			moved_any = true
+			if source_stack.count <= 0:
+				source_array[inventory_index] = null
+				if source_type == "hotbar":
+					_clear_equipped_if_hotbar_slot(inventory_index)
+				return true
+
+	for i in range(mini(2, brewing_slots.size())):
 		if brewing_slots[i] == null:
-			brewing_slots[i] = item
-			player_inventory[inventory_index] = null
+			brewing_slots[i] = source_stack
+			source_array[inventory_index] = null
+			if source_type == "hotbar":
+				_clear_equipped_if_hotbar_slot(inventory_index)
 			return true
-			
-	return false
+
+	if moved_any and source_type == "hotbar":
+		_clear_equipped_if_hotbar_slot(inventory_index)
+	return moved_any
 
 
 func move_to_inventory(_item: Resource, source_type: String, source_index: int) -> bool:
@@ -268,9 +355,8 @@ func move_to_inventory(_item: Resource, source_type: String, source_index: int) 
 	match source_type:
 		"hotbar":
 			moved = _move_stack_into_array(hotbar_slots, source_index, player_inventory)
-			if moved and hotbar_slots[source_index] == null and equipped_slot_index == source_index:
-				equipped_item = null
-				equipped_slot_index = -1
+			if moved:
+				_clear_equipped_if_hotbar_slot(source_index)
 		"crafting":
 			moved = _move_stack_into_array(crafting_slots, source_index, player_inventory)
 		"brewing":
@@ -286,7 +372,6 @@ func move_to_inventory(_item: Resource, source_type: String, source_index: int) 
 				brewing_result = null
 				moved = true
 	return moved
-
 
 # ------------------ save / load ----------------------------
 

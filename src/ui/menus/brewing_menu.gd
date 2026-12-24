@@ -26,6 +26,12 @@ func _initialize_inventory_display_slots() -> void:
 			slot.slot_index = i
 
 
+func _extract_item(entry: Variant) -> ItemData:
+	if entry is InventoryStack:
+		return (entry as InventoryStack).item
+	return entry as ItemData
+
+
 func validate_slot_drop(type: String, index: int, item_data: Resource) -> bool:
 	if type == "brewing" and index == 2:
 		return is_item_a_bottle(item_data)
@@ -59,12 +65,13 @@ func _update_slots() -> void:
 
 
 # check if item is a bottle or vessel or whatever
-func is_item_a_bottle(item: Resource) -> bool:
+func is_item_a_bottle(entry: Resource) -> bool:
+	var item := _extract_item(entry)
 	if item == null:
 		return false
 	
-	var lower_name = ""
-	if "item_name" in item:
+	var lower_name := ""
+	if item.item_name != "":
 		lower_name = item.item_name.to_lower()
 	elif item.resource_path != "":
 		lower_name = item.resource_path.get_file().get_basename().to_lower()
@@ -74,23 +81,23 @@ func is_item_a_bottle(item: Resource) -> bool:
 
 func check_recipe() -> ItemData:
 	# make sure the last slot only has bottle items
-	var slot3_item = Globals.brewing_slots[2]
-	if slot3_item == null or not is_item_a_bottle(slot3_item):
+	var slot3_entry = Globals.brewing_slots[2]
+	if slot3_entry == null or not is_item_a_bottle(slot3_entry):
 		return null
 
 	var current_ingredients: Array[String] = []
 	# check if the slots are filled up and add it to list of ingredients
-	if Globals.brewing_slots[0] != null:
-		current_ingredients.append(Globals.brewing_slots[0].item_name.to_lower().strip_edges())
-	if Globals.brewing_slots[1] != null:
-		current_ingredients.append(Globals.brewing_slots[1].item_name.to_lower().strip_edges())
+	var item1 := _extract_item(Globals.brewing_slots[0])
+	var item2 := _extract_item(Globals.brewing_slots[1])
+	if item1 != null:
+		current_ingredients.append(item1.item_name.to_lower().strip_edges())
+	if item2 != null:
+		current_ingredients.append(item2.item_name.to_lower().strip_edges())
 	current_ingredients.sort()
 
-	#loop thru the possible potion recipes and see if the ingredients match to anything
+	# loop thru the possible potion recipes and see if the ingredients match to anything
 	for recipe in RecipeManager.potion_recipes:
 		if current_ingredients == recipe.ingredients:
-			# get result from recipes database
-			# find item using the result
 			var result_name = recipe.result_item_name.to_lower().strip_edges()
 			for key in ItemDatabase.items.keys():
 				var clean_key = key.to_lower().strip_edges()
@@ -106,7 +113,7 @@ func check_recipe() -> ItemData:
 	return null
 
 
-# after the recipe if confirmed
+# after the recipe is confirmed
 func _on_brew_button_pressed() -> void:
 	var base_recipe = check_recipe()
 	
@@ -116,11 +123,11 @@ func _on_brew_button_pressed() -> void:
 		var ingredient_count: int = 0
 		
 		# check quality attribute of each ingredient item
-		for item in Globals.brewing_slots:
-			if item != null:
-				if "quality" in item and item.quality > 0:
-					total_quality += item.quality
-					ingredient_count += 1
+		for entry in Globals.brewing_slots:
+			var item := _extract_item(entry)
+			if item != null and item.quality > 0:
+				total_quality += item.quality
+				ingredient_count += 1
 					
 		# calculate average quality
 		if ingredient_count > 0:
@@ -129,7 +136,10 @@ func _on_brew_button_pressed() -> void:
 		else:
 			finalized_potion.quality = 0.0
 		
-		Globals.brewing_result = finalized_potion
+		var result_stack := InventoryStack.new()
+		result_stack.item = finalized_potion
+		result_stack.count = 1
+		Globals.brewing_result = result_stack
 		print("new potion: ", finalized_potion.item_name, " (quality: ", finalized_potion.quality, ")")
 		
 		Globals.brewing_slots[0] = null
