@@ -7,6 +7,8 @@ extends CharacterBody2D
 
 func _ready() -> void:
 	$CollectionArea.area_entered.connect(_on_item_collected)
+	#Globals.skill_updated.connect(_on_skill_updated)
+	Globals.skill_increased.connect(_on_skill_increased)
 
 
 func _physics_process(_delta: float) -> void:
@@ -76,6 +78,14 @@ func _on_item_collected(area: Area2D) -> void:
 		area.collect()
 
 		Globals.inventory_updated.emit()
-		ui.show_notification("+" + str(picked_count) + " " + data.item_type)
-		Globals.increase_skill(data.item_type)
+		ui.show_notification("+" + str(picked_count) + " " + data.item_name) # "+ item_type" for + Farming skill
+		
+		#Globals.increase_skill(data.item_type)
 		#ui.update_skills_notebook()
+
+#
+#func _on_skill_updated(skill_type: String, amount: int) -> void:
+	#ui.show_notification("+" + str(amount) + " " + skill_type.capitalize())
+	
+func _on_skill_increased(skill_type: String, amount: int) -> void:
+	ui.show_notification("+" + str(amount) + " " + skill_type.capitalize())

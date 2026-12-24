@@ -148,6 +148,8 @@ func _on_brew_button_pressed() -> void:
 		
 		Globals.inventory_updated.emit()
 		Globals.brewing_updated.emit()
+		
+		Globals.increase_skill("Brewing")
 	else:
 		print("error someting went wrong!")
 

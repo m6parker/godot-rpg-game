@@ -8,7 +8,8 @@ signal hotbar_updated
 signal crafting_updated
 @warning_ignore("unused_signal")
 signal brewing_updated
-signal skill_updated
+signal skill_updated()
+signal skill_increased(skill_type: String, amount: int)
 signal gold_changed(new_amount: int)
 signal night_state_changed(is_night: bool)
 
@@ -209,12 +210,14 @@ func can_fit_item(item_resource: ItemData, amount: int = 1) -> bool:
 	return false
 	
 	
-func increase_skill(skill_type: String) -> void:
-	#check if the skill exists and increment the level
-	if playerSkills.has(skill_type.to_upper()):
-		playerSkills[skill_type.to_upper()] += 1
-		#print(playerSkills)
+func increase_skill(skill_type: String, amount: int = 1) -> void:
+	if amount <= 0:
+		return
+	var key := skill_type.to_upper()
+	if playerSkills.has(key):
+		playerSkills[key] += amount
 		skill_updated.emit()
+		skill_increased.emit(key, amount)
 
 
 func equip_item(stack: Resource, currently_equipped_index: int) -> void:
