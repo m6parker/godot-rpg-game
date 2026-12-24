@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://b4ciugworifh5"]
+
+[ext_resource type="Script" uid="uid://cie8u406ewb3e" path="res://src/entities/npc/sheep_npc.gd" id="1_6kmt3"]
+[ext_resource type="Texture2D" uid="uid://0j7t6h1en7c6" path="res://assets/entities/farm_animals/sheep.png" id="2_kj5rt"]
+[ext_resource type="Texture2D" uid="uid://dxmmt0jyx52wx" path="res://assets/entities/farm_animals/sheep_walking.png" id="2_rg6ll"]
+[ext_resource type="Script" uid="uid://nc57djd8us0d" path="res://src/common/interactables.gd" id="3_kj5rt"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_talhy"]
+atlas = ExtResource("2_rg6ll")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mfydw"]
+atlas = ExtResource("2_rg6ll")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_cy12n"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_kj5rt")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_talhy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mfydw")
+}],
+"loop": true,
+"name": &"run",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q6gag"]
+size = Vector2(13, 6)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_twhci"]
+radius = 23.021729
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_w1x28"]
+radius = 23.021729
+
+[node name="Sheep" type="CharacterBody2D" unique_id=2104296763]
+script = ExtResource("1_6kmt3")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1393021926]
+sprite_frames = SubResource("SpriteFrames_cy12n")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2065264599]
+position = Vector2(0.5, 3)
+shape = SubResource("RectangleShape2D_q6gag")
+
+[node name="interaction_zone" type="Area2D" parent="." unique_id=389621499]
+position = Vector2(0, -10)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="interaction_zone" unique_id=1538220236]
+position = Vector2(0, 10)
+shape = SubResource("CircleShape2D_twhci")
+
+[node name="interactable" type="Area2D" parent="." unique_id=898685323]
+position = Vector2(-1, -5)
+script = ExtResource("3_kj5rt")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="interactable" unique_id=1865212257]
+position = Vector2(1, 5)
+shape = SubResource("CircleShape2D_w1x28")

@@ -101,7 +101,7 @@ func _can_wander() -> bool:
 
 
 func _interact() -> void:
-	print("npc speaking")
+	print("npc interaction")
 
 
 func _on_player_entered(body: Node2D) -> void:

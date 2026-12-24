@@ -20,6 +20,7 @@
 [ext_resource type="Script" uid="uid://sesoyjjwylno" path="res://src/systems/day_night_cycler.gd" id="19_xw5lg"]
 [ext_resource type="Texture2D" uid="uid://coc2se6nvjna1" path="res://assets/ui/plant_preview.png" id="20_sgo2g"]
 [ext_resource type="PackedScene" uid="uid://ckfko6madwqbn" path="res://src/entities/tools/tool.tscn" id="21_7of43"]
+[ext_resource type="PackedScene" uid="uid://b4ciugworifh5" path="res://src/entities/npc/sheep.tscn" id="22_5affs"]
 [ext_resource type="PackedScene" uid="uid://ehcxh3hyyqrj" path="res://src/entities/npc/npc.tscn" id="22_dqu5g"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_awrha"]
@@ -1517,6 +1518,7 @@ script = ExtResource("19_xw5lg")
 cycle_gradient = SubResource("Gradient_xw5lg")
 
 [node name="NPC" parent="." unique_id=1473429294 instance=ExtResource("22_dqu5g")]
+visible = false
 z_index = 1
 position = Vector2(-103, 97)
 
@@ -1550,6 +1552,9 @@ texture = ExtResource("20_sgo2g")
 [node name="CropInteractable" type="Area2D" parent="." unique_id=1447851794]
 script = ExtResource("17_kcyjf")
 metadata/_custom_type_script = "uid://nc57djd8us0d"
+
+[node name="Sheep" parent="." unique_id=2104296763 instance=ExtResource("22_5affs")]
+position = Vector2(-45, 98)
 
 [connection signal="body_entered" from="house_door" to="house_door" method="_on_body_entered"]
 [connection signal="body_exited" from="house_door" to="house_door" method="_on_body_exited"]
