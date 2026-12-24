@@ -18,6 +18,7 @@ var time: float = 0.5
 var is_night: bool = false
 var game_paused: bool = true
 var world_states: Dictionary = {}
+var is_loading_save: bool = false
 
 # setup player
 var player_name: String = "player_name"
@@ -37,14 +38,14 @@ var active_interact_owner: Variant = null
 # player data
 # todo: for saving / loading game
 var playerStats = {
-	"health": 100, 
+	"health": 100,
 	"level": 1,
 	"gold": 10
 }
-	
+
 var playerSkills = {
-	"FORAGING": 0, 
-	"COMBAT": 0, 
+	"FORAGING": 0,
+	"COMBAT": 0,
 	"BREWING": 0,
 	"FARMING": 0
 }
@@ -67,15 +68,15 @@ func _ready() -> void:
 	_load_item_database(TOOTS_JSON_PATH, tool_database)
 
 	_setup_inventory(PLAYER_INVENTORY_SIZE)
-	
+
 	# 2 crafting slots, maybe add more later
 	crafting_slots.resize(2)
 	crafting_slots.fill(null)
-	
+
 	# 3 slots for brewing station
 	brewing_slots.resize(3)
 	brewing_slots.fill(null)
-	
+
 	hotbar_slots.resize(4)
 	hotbar_slots.fill(null)
 
@@ -153,8 +154,8 @@ func add_stack(stack: InventoryStack) -> bool:
 				s.item.quality = stack.item.quality
 				break
 	return ok
-	
-	
+
+
 func add_item(item_resource: ItemData, amount: int = 1) -> bool:
 	if item_resource == null or amount <= 0:
 		return false
@@ -208,8 +209,8 @@ func can_fit_item(item_resource: ItemData, amount: int = 1) -> bool:
 		if space >= amount:
 			return true
 	return false
-	
-	
+
+
 func increase_skill(skill_type: String, amount: int = 1) -> void:
 	if amount <= 0:
 		return
@@ -230,11 +231,11 @@ func equip_item(stack: Resource, currently_equipped_index: int) -> void:
 		print("empty hotbar slot")
 		equipped_item = null
 		equipped_slot_index = -1
-		
+
 
 func get_equipped_item() -> ItemData:
 	return equipped_item as ItemData
-	
+
 
 func remove_equipped_item(amount: int = 1) -> void:
 	if equipped_slot_index < 0 or equipped_slot_index >= hotbar_slots.size():
@@ -252,7 +253,7 @@ func remove_equipped_item(amount: int = 1) -> void:
 		equipped_slot_index = -1
 
 	inventory_updated.emit()
-	
+
 
 func _process(delta: float) -> void:
 	if !game_paused:
@@ -496,11 +497,11 @@ func _load_item_database(path: String, database: Dictionary) -> void:
 	if not FileAccess.file_exists(path):
 		print_debug("json file not found at: ", path)
 		return
-		
+
 	var file = FileAccess.open(path, FileAccess.READ)
 	var json_string = file.get_as_text()
 	file.close()
-	
+
 	var json = JSON.new()
 	if json.parse(json_string) == OK:
 		var items_list = json.get_data()
@@ -516,38 +517,40 @@ func create_item_by_name(name_id: String) -> ItemData:
 	if name_id == "" or not item_database.has(name_id):
 		print("no item '" + name_id + "' inside items.json!")
 		return null
-		
+
 	var data = item_database[name_id]
 	var item = ItemData.new()
 	item.item_name = data.get("name", "")
 	item.price = int(data.get("price", 0))
 	item.description = data.get("description", "")
 	item.item_type = data.get("type", "")
-	
+
 	var texture_path = "res://assets/items/" +  item.item_type.to_lower() + "/" + item.item_name.to_lower() + ".png"
 	if ResourceLoader.exists(texture_path):
 		item.item_texture = load(texture_path)
 	else:
 		print("missing texture file for item: ", texture_path)
-		
+
 	return item
-	
+
 # puts all save info into dictionary to save as json
 func save_game() -> void:
 	# saving world tiles (planted plants)
 	var current_scene = get_tree().current_scene
 	if current_scene and current_scene.has_method("save_world_state"):
 		current_scene.save_world_state()
-	
+	if current_scene is LocationScene and current_scene.location_key != "":
+		world = current_scene.location_key
+
 	# get player position
-	var player_node = current_scene.find_child("player", true, false)
+	var player_node = current_scene.find_child("player", true, false) if current_scene else null
 	if player_node:
 		player_position = player_node.global_position
-	
+
 	# get path of scene
 	if current_scene:
 		current_scene_path = current_scene.scene_file_path
-		
+
 	var save_data = {
 		"player_name": player_name,
 		"time": time,
@@ -562,7 +565,7 @@ func save_game() -> void:
 		"brewing_slots": _inventory_to_paths(brewing_slots),
 		"world_states": world_states
 	}
-	
+
 	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
 		var json_string = JSON.stringify(save_data, "\t")
@@ -574,32 +577,35 @@ func save_game() -> void:
 
 
 func load_game() -> void:
+	is_loading_save = true
+
 	if not FileAccess.file_exists(SAVE_PATH):
 		print("no save file")
+		is_loading_save = false
 		return
-		
+
 	var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if file:
 		var json_string = file.get_as_text()
 		file.close()
-		
+
 		var json = JSON.new()
 		var parse_result = json.parse(json_string)
-		
+
 		if parse_result == OK:
 			var save_data = json.get_data()
-			
+
 			# restore basics
 			player_name = save_data.get("player_name", "player_name")
 			time = save_data.get("time", 0.5)
 			world = save_data.get("world", "World")
 			world_states = save_data.get("world_states", {})
-			
+
 			# restore position coords
 			current_scene_path = save_data.get("current_scene_path", "")
 			var pos_data = save_data.get("player_position", {"x": 0.0, "y": 0.0})
 			player_position = Vector2(pos_data.get("x", 0.0), pos_data.get("y", 0.0))
-			
+
 			# restore dictionaries
 			var loaded_stats = save_data.get("player_stats", {})
 			for key in loaded_stats.keys():
@@ -611,27 +617,30 @@ func load_game() -> void:
 				var upper_key = key.to_upper()
 				if playerSkills.has(upper_key):
 					playerSkills[upper_key] = int(loaded_skills[key])
-			
+
 			# restore items
 			player_inventory = _paths_to_inventory(save_data.get("player_inventory", []), PLAYER_INVENTORY_SIZE)
 			hotbar_slots = _paths_to_inventory(save_data.get("hotbar_slots", []), 4)
 			crafting_slots = _paths_to_inventory(save_data.get("crafting_slots", []), 2)
 			brewing_slots = _paths_to_inventory(save_data.get("brewing_slots", []), 3)
-			
+
 			# prevent bugs
 			equipped_item = null
 			equipped_slot_index = -1
-			
+
 			# go to saved scene
 			if current_scene_path != "" and ResourceLoader.exists(current_scene_path):
 				get_tree().change_scene_to_file(current_scene_path)
 			else:
 				var fallback_path = "res://worlds/forest/world.tscn"
 				get_tree().change_scene_to_file(fallback_path)
-			
+
 			_deferred_ui_refresh.call_deferred(true)
 		else:
 			print("JSON Parse Error: ", json.get_error_message(), " at line ", json.get_error_line())
+			is_loading_save = false
+	else:
+		is_loading_save = false
 
 func _get_scene_state_key(scene: Node = null) -> String:
 	var target := scene if scene != null else get_tree().current_scene
@@ -650,9 +659,12 @@ func _ensure_scene_world_state(scene_key: String) -> Dictionary:
 			"cells": {},
 			"tilled_soil": [],
 			"dropped_items": [],
-			"collected_ids": []
+			"collected_ids": [],
+			"animals": []
 		}
 	var state: Dictionary = world_states[scene_key]
+	if not state.has("animals") or not (state["animals"] is Array):
+		state["animals"] = []
 	if not state.has("dropped_items") or not (state["dropped_items"] is Array):
 		state["dropped_items"] = []
 	if not state.has("collected_ids") or not (state["collected_ids"] is Array):
@@ -799,8 +811,8 @@ func restore_scene_dropped_items(scene: Node = null, scene_key_override: String 
 		dropped.global_position = Vector2(float(entry.get("x", 0.0)), float(entry.get("y", 0.0)))
 		dropped.set("drop_id", drop_id)
 		dropped.call("setup_from_stack", stack, 0.0, drop_id)
-		
-			
+
+
 func _deferred_ui_refresh(should_reposition_player: bool = false) -> void:
 	await get_tree().process_frame
 	if should_reposition_player:
@@ -808,7 +820,7 @@ func _deferred_ui_refresh(should_reposition_player: bool = false) -> void:
 		if not current_scene:
 			await get_tree().process_frame
 			current_scene = get_tree().current_scene
-			
+
 		if current_scene:
 			var player_node = current_scene.find_child("player", true, false)
 			if player_node:
@@ -826,6 +838,7 @@ func _deferred_ui_refresh(should_reposition_player: bool = false) -> void:
 	if has_signal("brewing_updated"):
 		brewing_updated.emit()
 	gold_changed.emit(playerStats.get("gold", 0))
+	is_loading_save = false
 
 
 # turns [InventoryStack, null] into [{"name": "acorn", "count": 3}, null]
@@ -874,7 +887,7 @@ func _paths_to_inventory(saved_array: Array, fixed_size: int) -> Array:
 func create_any_item_by_name(name_id: String) -> Resource:
 	if name_id == "":
 		return null
-		
+
 	# check item db
 	if item_database.has(name_id):
 		var data = item_database[name_id]
@@ -883,24 +896,24 @@ func create_any_item_by_name(name_id: String) -> Resource:
 		item.price = int(data.get("price", 0))
 		item.description = data.get("description", "")
 		item.item_type = data.get("type", "")
-		
+
 		var texture_path = "res://assets/items/" + item.item_type.to_lower() + "/" + item.item_name.to_lower() + ".png"
 		if ResourceLoader.exists(texture_path):
 			item.item_texture = load(texture_path)
 		return item
-		
+
 	# check tool db
 	elif tool_database.has(name_id):
 		var data = tool_database[name_id]
-		var tool_item = ItemData.new() 
+		var tool_item = ItemData.new()
 		tool_item.item_name = data.get("name", "")
 		tool_item.price = int(data.get("price", 0))
 		tool_item.description = data.get("description", "")
 		tool_item.item_type = data.get("type", "")
-		
+
 		var texture_path = "res://assets/tools/" + tool_item.item_name.to_lower() + ".png"
 		if ResourceLoader.exists(texture_path):
 			tool_item.item_texture = load(texture_path)
 		return tool_item
-		
+
 	return null

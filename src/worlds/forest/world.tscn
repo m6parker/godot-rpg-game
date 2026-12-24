@@ -21,7 +21,6 @@
 [ext_resource type="Texture2D" uid="uid://coc2se6nvjna1" path="res://assets/ui/plant_preview.png" id="20_sgo2g"]
 [ext_resource type="PackedScene" uid="uid://ckfko6madwqbn" path="res://src/entities/tools/tool.tscn" id="21_7of43"]
 [ext_resource type="PackedScene" uid="uid://b4ciugworifh5" path="res://src/entities/npc/sheep.tscn" id="22_5affs"]
-[ext_resource type="PackedScene" uid="uid://ehcxh3hyyqrj" path="res://src/entities/npc/npc.tscn" id="22_dqu5g"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_awrha"]
 texture = ExtResource("13_0wqet")
@@ -1245,6 +1244,7 @@ radius = 25.0
 y_sort_enabled = true
 position = Vector2(832, 537)
 script = ExtResource("1_5xkvv")
+sheep_scene = ExtResource("22_5affs")
 
 [node name="player" parent="." unique_id=1999436841 instance=ExtResource("1_62w18")]
 z_index = 1
@@ -1309,6 +1309,10 @@ item_key_name = "strawberry_seeds"
 [node name="WorldItem11" parent="worldItems" unique_id=928150935 instance=ExtResource("4_k8do8")]
 position = Vector2(-192, 68)
 item_key_name = "carrot_seeds"
+
+[node name="WorldItem12" parent="worldItems" unique_id=1889113233 instance=ExtResource("4_k8do8")]
+position = Vector2(-295, -67)
+item_key_name = "sheep"
 
 [node name="Tools" type="Node2D" parent="." unique_id=1645526096]
 z_index = 1
@@ -1517,11 +1521,6 @@ position = Vector2(-385, -166)
 script = ExtResource("19_xw5lg")
 cycle_gradient = SubResource("Gradient_xw5lg")
 
-[node name="NPC" parent="." unique_id=1473429294 instance=ExtResource("22_dqu5g")]
-visible = false
-z_index = 1
-position = Vector2(-103, 97)
-
 [node name="spawnFromTown" type="Marker2D" parent="." unique_id=587978310]
 position = Vector2(892, -1)
 
@@ -1554,7 +1553,8 @@ script = ExtResource("17_kcyjf")
 metadata/_custom_type_script = "uid://nc57djd8us0d"
 
 [node name="Sheep" parent="." unique_id=2104296763 instance=ExtResource("22_5affs")]
-position = Vector2(-45, 98)
+z_index = 1
+position = Vector2(-334, -66)
 
 [connection signal="body_entered" from="house_door" to="house_door" method="_on_body_entered"]
 [connection signal="body_exited" from="house_door" to="house_door" method="_on_body_exited"]

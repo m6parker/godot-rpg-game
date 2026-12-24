@@ -36,7 +36,7 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_q6gag"]
-size = Vector2(13, 6)
+size = Vector2(10, 3)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_twhci"]
 radius = 23.021729
@@ -45,25 +45,27 @@ radius = 23.021729
 radius = 23.021729
 
 [node name="Sheep" type="CharacterBody2D" unique_id=2104296763]
+y_sort_enabled = true
 script = ExtResource("1_rg6ll")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1393021926]
+position = Vector2(0, -8)
 sprite_frames = SubResource("SpriteFrames_cy12n")
 animation = &"idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2065264599]
-position = Vector2(0.5, 3)
+position = Vector2(-1, -1.5)
 shape = SubResource("RectangleShape2D_q6gag")
 
 [node name="interaction_zone" type="Area2D" parent="." unique_id=389621499]
-position = Vector2(0, -10)
+position = Vector2(0, -16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="interaction_zone" unique_id=1538220236]
 position = Vector2(0, 10)
 shape = SubResource("CircleShape2D_twhci")
 
 [node name="interactable" type="Area2D" parent="." unique_id=898685323]
-position = Vector2(-1, -5)
+position = Vector2(-1, -11)
 script = ExtResource("3_kj5rt")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="interactable" unique_id=1865212257]

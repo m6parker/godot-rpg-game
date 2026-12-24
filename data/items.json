@@ -119,4 +119,10 @@
 		"description": "item description",
 		"type": "farming"
 	},
+	{
+		"name": "sheep",
+		"price": 2,
+		"description": "fluffy",
+		"type": "animals"
+	},
 ]
