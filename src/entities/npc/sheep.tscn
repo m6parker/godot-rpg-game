@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b4ciugworifh5"]
 
-[ext_resource type="Script" uid="uid://cie8u406ewb3e" path="res://src/entities/npc/sheep_npc.gd" id="1_6kmt3"]
+[ext_resource type="Script" uid="uid://d2wnnqamx40ik" path="res://src/entities/npc/animal_npc.gd" id="1_rg6ll"]
 [ext_resource type="Texture2D" uid="uid://0j7t6h1en7c6" path="res://assets/entities/farm_animals/sheep.png" id="2_kj5rt"]
 [ext_resource type="Texture2D" uid="uid://dxmmt0jyx52wx" path="res://assets/entities/farm_animals/sheep_walking.png" id="2_rg6ll"]
 [ext_resource type="Script" uid="uid://nc57djd8us0d" path="res://src/common/interactables.gd" id="3_kj5rt"]
@@ -45,7 +45,7 @@ radius = 23.021729
 radius = 23.021729
 
 [node name="Sheep" type="CharacterBody2D" unique_id=2104296763]
-script = ExtResource("1_6kmt3")
+script = ExtResource("1_rg6ll")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1393021926]
 sprite_frames = SubResource("SpriteFrames_cy12n")
