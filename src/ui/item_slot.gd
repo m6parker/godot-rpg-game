@@ -182,15 +182,28 @@ func _process(_delta: float) -> void:
 		if not Rect2(Vector2.ZERO, size).has_point(mouse_pos):
 			_hide_hover_visuals()
 
-
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END:
 		_hide_hover_visuals()
 		if is_dragging:
 			is_dragging = false
-			if not get_viewport().gui_is_drag_successful():
-				if icon:
-					icon.modulate.a = 1.0
+			var drag_ok := get_viewport().gui_is_drag_successful()
+			if not drag_ok:
+				var mouse_pos := get_viewport().get_mouse_position()
+				var panel := _get_parent_panel()
+				if panel == null or not panel.get_global_rect().has_point(mouse_pos):
+					Globals.drop_item_from_slot(container_type, slot_index)
+			if icon:
+				icon.modulate.a = 1.0
+
+
+func _get_parent_panel() -> Control:
+	var n := get_parent()
+	while n != null:
+		if n is Panel or n is PanelContainer:
+			return n as Control
+		n = n.get_parent()
+	return null
 
 
 func _show_hover_visuals() -> void:

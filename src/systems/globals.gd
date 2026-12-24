@@ -84,6 +84,68 @@ func _setup_inventory(size: int) -> void:
 	player_inventory.fill(null)
 
 
+const WORLD_ITEM_SCENE: PackedScene = preload("res://src/entities/items/item.tscn")
+
+func drop_item_from_slot(source_type: String, source_index: int) -> void:
+	var source_array := _get_array_for_container(source_type)
+	var stack: InventoryStack = null
+
+	if source_type == "result":
+		stack = crafting_result as InventoryStack
+		crafting_result = null
+	elif source_type == "brewing_result":
+		stack = brewing_result as InventoryStack
+		brewing_result = null
+	elif not source_array.is_empty() and source_index >= 0 and source_index < source_array.size():
+		stack = source_array[source_index] as InventoryStack
+		source_array[source_index] = null
+		if source_type == "hotbar":
+			_clear_equipped_if_hotbar_slot(source_index)
+
+	if stack == null or stack.item == null:
+		return
+
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player == null:
+		push_warning("drop_item_from_slot: no node in 'player' group found; falling back to (0, 0)")
+
+	var drop_pos := Vector2.ZERO
+	if player != null:
+		var facing_offset := Vector2.ZERO
+		if "animated_sprite" in player and player.animated_sprite != null:
+			facing_offset.x = -24.0 if player.animated_sprite.flip_h else 24.0
+		drop_pos = player.global_position + facing_offset + Vector2(randf_range(-8.0, 8.0), randf_range(6.0, 16.0))
+
+	var parent := get_tree().current_scene if get_tree().current_scene != null else get_tree().root
+	var dropped := WORLD_ITEM_SCENE.instantiate()
+	parent.add_child(dropped)
+	dropped.global_position = drop_pos
+	dropped.z_index = 10
+	dropped.call("setup_from_stack", stack, 0.5)
+
+	inventory_updated.emit()
+	if source_type == "hotbar" and has_signal("hotbar_updated"):
+		hotbar_updated.emit()
+	if has_signal("crafting_updated"):
+		crafting_updated.emit()
+	if has_signal("brewing_updated"):
+		brewing_updated.emit()
+
+
+func add_stack(stack: InventoryStack) -> bool:
+	if stack == null or stack.item == null or stack.count <= 0:
+		return false
+	var had_empty := player_inventory.find(null) != -1
+	var ok := add_item(stack.item, stack.count)
+	if ok and had_empty and stack.item.quality > 0.0:
+		for entry in player_inventory:
+			var s := entry as InventoryStack
+			if s != null and s.item != null and s.item.item_name == stack.item.item_name:
+				s.item.quality = stack.item.quality
+				break
+	return ok
+	
+	
 func add_item(item_resource: ItemData, amount: int = 1) -> bool:
 	if item_resource == null or amount <= 0:
 		return false

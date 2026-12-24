@@ -52,15 +52,28 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_item_collected(area: Area2D) -> void:
 	if not area.has_method("get_item_data"):
 		return
-		
-	var data = area.get_item_data()
-	var success = Globals.add_item(data)
-	
-	if success:
+	if "can_pickup" in area and not area.can_pickup:
+		return
+
+	var stack: InventoryStack = area.get_stack_data() if area.has_method("get_stack_data") else null
+	var data: ItemData = area.get_item_data()
+	var added := false
+	var picked_count := 1
+
+	if stack != null and stack.item != null:
+		picked_count = stack.count
+		if Globals.has_method("add_stack"):
+			added = Globals.add_stack(stack)
+		else:
+			added = Globals.add_item(stack.item, stack.count)
+	elif data != null:
+		added = Globals.add_item(data)
+
+	if added and data != null:
 		print("picking up item!")
 		area.collect()
-		
-		# tell ui manager to display the sill notification
-		ui.show_notification("+1 " + data.item_type)
+
+		Globals.inventory_updated.emit()
+		ui.show_notification("+" + str(picked_count) + " " + data.item_type)
 		Globals.increase_skill(data.item_type)
 		#ui.update_skills_notebook()
