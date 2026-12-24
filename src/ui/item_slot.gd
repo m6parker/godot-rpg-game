@@ -121,7 +121,7 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 
 	var target_array = get_target_array()
 	var origin_array = origin_node.get_target_array()
-
+			
 	if container_type == "result" or container_type == "brewing_result":
 		return
 
@@ -132,7 +132,21 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 	var origin_stack := _extract_stack(item_to_move)
 	var target_stack := target_array[slot_index] as InventoryStack
 
-	# Merge matching stacks when dragging between slots
+	# station ingredient/vessel slots~ no stacking, take 1 if stacked
+	if (container_type == "crafting" or container_type == "brewing") and origin_node != self:
+		if target_stack != null:
+			return
+		if origin_stack != null and origin_stack.count > 1:
+			var single := InventoryStack.new()
+			single.item = origin_stack.item
+			single.count = 1
+			target_array[slot_index] = single
+			origin_stack.count -= 1
+			_hide_hover_visuals()
+			_update_all_systems()
+			return
+			
+	# merge matching stacks when dragging between slots
 	if origin_stack != null and target_stack != null and origin_node != self:
 		if target_stack.can_stack_with(origin_stack):
 			var space := target_stack.item.max_stack - target_stack.count
@@ -202,9 +216,10 @@ func display_item(data: Variant) -> void:
 		icon.modulate.a = 1.0
 		icon.show()
 		if count_label:
+			var hide_count := container_type == "crafting" or container_type == "brewing"
 			var amt := stack.count if stack != null else 1
-			count_label.text = str(amt) if amt > 1 else ""
-			count_label.visible = amt > 1
+			count_label.text = str(amt) if (amt > 1 and not hide_count) else ""
+			count_label.visible = amt > 1 and not hide_count
 	else:
 		icon.texture = null
 		icon.hide()
