@@ -252,41 +252,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 		if equipped_name == "hoe":
 			try_till()
-		elif equipped_name == "sheep":
-			try_spawn_sheep()
+		elif resolve_animal_type_for_item(equipped_name) != "":
+			try_spawn_animal(equipped_name)
 		elif get_crop_data_by_seed(equipped_name) != null:
 			try_plant(get_crop_data_by_seed(equipped_name))
 		else:
 			try_harvest()
 
-func try_spawn_sheep() -> void:
-	if sheep_scene == null:
-		push_warning("sheep_scene is not assigned in the Inspector!")
-		return
-
-	var spawn_pos := player.global_position
-	var npc_parent := get_node_or_null("NPCs")
-	if npc_parent == null:
-		npc_parent = self
-
-	var sheep := sheep_scene.instantiate() as Node2D
-	if sheep == null:
-		return
-
-	sheep.add_to_group("spawned_animal")
-	sheep.set_meta("animal_type", "sheep")
-	npc_parent.add_child(sheep)
-	sheep.global_position = spawn_pos
-	sheep.z_index = player.z_index
-
-	# Override the (0, 0) origin that NPC._ready() captured before repositioning
-	if "starting_position" in sheep:
-		sheep.set("starting_position", spawn_pos)
-	if "target_position" in sheep:
-		sheep.set("target_position", spawn_pos)
-
-	Globals.remove_equipped_item(1)
-	Globals.increase_skill("FARMING") # change later to husbandry or shepherd
+func try_spawn_animal(item_name: String) -> void:
+	var spawned := try_spawn_animal_from_item(item_name, player.global_position, player.z_index, "FARMING")
+	if not spawned:
+		push_warning("Failed to spawn animal for item '" + item_name + "' in " + location_key)
 
 func try_till() -> void:
 	var local_pos = soil_tile_map_layer.to_local(player.global_position)

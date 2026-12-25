@@ -4,8 +4,8 @@ class_name AnimalNPC
 enum AnimalType { SHEEP, COW, GOAT, CHICKEN, CUSTOM }
 
 @export var animal_type: AnimalType = AnimalType.SHEEP
-@export var reaction_text: String = "Baa!"
-@export var reaction_anim: String = "bleat"
+@export var reaction_text: String = ""
+@export var reaction_anim: String = ""
 @export var reaction_duration: float = 0.8
 @export var produce_item_name: String = ""
 @export var can_be_petted: bool = true
@@ -28,18 +28,53 @@ func _apply_animal_defaults() -> void:
 		AnimalType.SHEEP:
 			if reaction_text == "":
 				reaction_text = "Baa!"
+			if reaction_anim == "":
+				reaction_anim = "bleat"
 			if produce_item_name == "":
 				produce_item_name = "Wool"
 		AnimalType.COW:
-			reaction_text = "Moo!"
-			reaction_anim = "moo"
+			if reaction_text == "":
+				reaction_text = "Moo!"
+			if reaction_anim == "":
+				reaction_anim = "moo"
+			if produce_item_name == "":
+				produce_item_name = "Milk"
+		AnimalType.GOAT:
+			if reaction_text == "":
+				reaction_text = "Meh!"
+			if reaction_anim == "":
+				reaction_anim = "bleat"
 			if produce_item_name == "":
 				produce_item_name = "Milk"
 		AnimalType.CHICKEN:
 			movement_speed = 36.0
 			wander_radius = 45.0
-			reaction_text = "Cluck!"
-			reaction_anim = "peck"
+			if reaction_text == "":
+				reaction_text = "Cluck!"
+			if reaction_anim == "":
+				reaction_anim = "peck"
+			if produce_item_name == "":
+				produce_item_name = "Egg"
+		AnimalType.CUSTOM:
+			if reaction_text == "":
+				reaction_text = "..."
+			if reaction_anim == "":
+				reaction_anim = "idle"
+
+
+func export_save_data() -> Dictionary:
+	return {
+		"animal_type": int(animal_type),
+		"produce_item_name": produce_item_name,
+	}
+
+
+func apply_save_data(data: Dictionary) -> void:
+	if data.has("animal_type"):
+		animal_type = int(data["animal_type"]) as AnimalType
+	if data.has("produce_item_name") and str(data["produce_item_name"]) != "":
+		produce_item_name = str(data["produce_item_name"])
+	_apply_animal_defaults()
 
 
 func _can_wander() -> bool:

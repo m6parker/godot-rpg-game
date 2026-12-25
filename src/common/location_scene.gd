@@ -3,6 +3,13 @@ class_name LocationScene
 
 @export var location_key: String = "World"
 @export var sheep_scene: PackedScene
+@export var chicken_scene: PackedScene
+@export var animal_scenes: Dictionary = {} # e.g. {"sheep": preload("res://.../sheep.tscn")}
+
+const ITEM_TO_ANIMAL: Dictionary = {
+	"sheep": "sheep",
+	"chicken": "chicken",
+}
 
 var _has_saved_on_exit: bool = false
 var _is_saving_state: bool = false
@@ -32,21 +39,99 @@ func _apply_transition_spawn() -> void:
 		push_warning("LocationScene: missing player or spawn marker '" + Globals.target_transition_marker + "' in " + location_key)
 	Globals.target_transition_marker = ""
 
+# Override in subclasses (e.g. world.gd) to return {"cells": ..., "tilled_soil": ...}
 func _collect_extra_state() -> Dictionary:
 	return {}
 
+# Override in subclasses to apply extra state on load
 func _apply_extra_state(_state: Dictionary) -> void:
 	pass
+
+func resolve_animal_type_for_item(item_name: String) -> String:
+	var key := item_name.strip_edges().to_lower()
+	if key == "":
+		return ""
+	if ITEM_TO_ANIMAL.has(key):
+		return str(ITEM_TO_ANIMAL[key]).to_lower()
+	if _get_animal_scene(key) != null:
+		return key
+	return ""
+
+func register_animal_scene(animal_type: String, scene: PackedScene) -> void:
+	var key := animal_type.strip_edges().to_lower()
+	if key != "" and scene != null:
+		animal_scenes[key] = scene
+
+func _get_animal_scene(animal_type: String) -> PackedScene:
+	var key := animal_type.strip_edges().to_lower()
+	if animal_scenes.has(key) and animal_scenes[key] is PackedScene:
+		return animal_scenes[key]
+	if key == "sheep":
+		return sheep_scene
+	if key == "chicken":
+		return chicken_scene
+	return null
+
+func spawn_animal_at(animal_type: String, spawn_pos: Vector2, z_override: int = -999999, extra_data: Dictionary = {}) -> Node2D:
+	var normalized_type := animal_type.strip_edges().to_lower()
+	var scene := _get_animal_scene(normalized_type)
+	if scene == null:
+		push_warning("LocationScene: no scene mapped for animal_type '" + normalized_type + "' in " + location_key)
+		return null
+
+	var npc_parent := get_node_or_null("NPCs")
+	if npc_parent == null:
+		npc_parent = self
+
+	var animal := scene.instantiate() as Node2D
+	if animal == null:
+		return null
+
+	animal.add_to_group("spawned_animal")
+	animal.set_meta("animal_type", normalized_type)
+	npc_parent.add_child(animal)
+	animal.global_position = spawn_pos
+
+	if z_override != -999999:
+		animal.z_index = z_override
+	if "starting_position" in animal:
+		animal.set("starting_position", spawn_pos)
+	if "target_position" in animal:
+		animal.set("target_position", spawn_pos)
+	if not extra_data.is_empty() and animal.has_method("apply_save_data"):
+		animal.call("apply_save_data", extra_data)
+
+	return animal
+
+func try_spawn_animal_from_item(item_name: String, spawn_pos: Vector2, z_override: int = -999999, skill_type: String = "FARMING") -> bool:
+	var animal_type := resolve_animal_type_for_item(item_name)
+	if animal_type == "":
+		return false
+
+	var animal := spawn_animal_at(animal_type, spawn_pos, z_override)
+	if animal == null:
+		return false
+
+	Globals.remove_equipped_item(1)
+	if skill_type != "":
+		Globals.increase_skill(skill_type)
+	return true
 
 func _collect_saved_animals() -> Array:
 	var saved_animals := []
 	for node in get_tree().get_nodes_in_group("spawned_animal"):
 		if is_instance_valid(node) and node is Node2D and is_ancestor_of(node):
-			saved_animals.append({
-				"type": str(node.get_meta("animal_type", "sheep")),
-				"x": (node as Node2D).global_position.x,
-				"y": (node as Node2D).global_position.y
-			})
+			var animal_2d := node as Node2D
+			var entry := {
+				"type": str(animal_2d.get_meta("animal_type", "sheep")).to_lower(),
+				"x": animal_2d.global_position.x,
+				"y": animal_2d.global_position.y
+			}
+			if animal_2d.has_method("export_save_data"):
+				var custom_data = animal_2d.call("export_save_data")
+				if custom_data is Dictionary:
+					entry["data"] = custom_data
+			saved_animals.append(entry)
 	return saved_animals
 
 func _restore_saved_animals(state: Dictionary) -> void:
@@ -55,41 +140,16 @@ func _restore_saved_animals(state: Dictionary) -> void:
 			existing.queue_free()
 
 	var saved_animals: Array = state.get("animals", [])
-	var npc_parent := get_node_or_null("NPCs")
-	if npc_parent == null:
-		npc_parent = self
-
 	var player_node := find_child("player", true, false) as Node2D
 	var restore_z := player_node.z_index if player_node != null else 0
 
 	for entry in saved_animals:
 		if not (entry is Dictionary):
 			continue
-		var animal_type := str(entry.get("type", "sheep"))
-		var scene := _get_animal_scene(animal_type)
-		if scene == null:
-			push_warning("LocationScene: no scene mapped for animal_type '" + animal_type + "' in " + location_key)
-			continue
-		var animal := scene.instantiate() as Node2D
-		if animal == null:
-			continue
+		var animal_type := str(entry.get("type", "sheep")).to_lower()
 		var pos := Vector2(float(entry.get("x", 0.0)), float(entry.get("y", 0.0)))
-		animal.add_to_group("spawned_animal")
-		animal.set_meta("animal_type", animal_type)
-		npc_parent.add_child(animal)
-		animal.global_position = pos
-		animal.z_index = restore_z
-		if "starting_position" in animal:
-			animal.set("starting_position", pos)
-		if "target_position" in animal:
-			animal.set("target_position", pos)
-
-func _get_animal_scene(animal_type: String) -> PackedScene:
-	match animal_type:
-		"sheep":
-			return sheep_scene
-		_:
-			return null
+		var extra_data: Dictionary = entry.get("data", {}) if entry.get("data", {}) is Dictionary else {}
+		spawn_animal_at(animal_type, pos, restore_z, extra_data)
 
 func save_location_state(force_animals: bool = false) -> void:
 	if _is_saving_state:

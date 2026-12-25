@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://uapja0ydekw8"]
+
+[ext_resource type="Script" uid="uid://d2wnnqamx40ik" path="res://src/entities/npc/animal_npc.gd" id="1_13gb5"]
+[ext_resource type="Texture2D" uid="uid://vcanjekjw67a" path="res://assets/entities/farm_animals/chicken_walking.png" id="2_wbeq2"]
+[ext_resource type="Script" uid="uid://nc57djd8us0d" path="res://src/common/interactables.gd" id="4_i1dcw"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13gb5"]
+atlas = ExtResource("2_wbeq2")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7dswa"]
+atlas = ExtResource("2_wbeq2")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_igjpr"]
+atlas = ExtResource("2_wbeq2")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_cy12n"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_13gb5")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7dswa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_igjpr")
+}],
+"loop": true,
+"name": &"run",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q6gag"]
+size = Vector2(10, 3)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_twhci"]
+radius = 23.021729
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_w1x28"]
+radius = 23.021729
+
+[node name="Chicken" type="CharacterBody2D" unique_id=2104296763]
+y_sort_enabled = true
+script = ExtResource("1_13gb5")
+reaction_text = "cockadoodledoo"
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1393021926]
+position = Vector2(0, -8)
+sprite_frames = SubResource("SpriteFrames_cy12n")
+animation = &"run"
+frame = 1
+frame_progress = 0.13356479
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2065264599]
+position = Vector2(-1, -1.5)
+shape = SubResource("RectangleShape2D_q6gag")
+
+[node name="interaction_zone" type="Area2D" parent="." unique_id=389621499]
+position = Vector2(0, -16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="interaction_zone" unique_id=1538220236]
+position = Vector2(0, 10)
+shape = SubResource("CircleShape2D_twhci")
+
+[node name="interactable" type="Area2D" parent="." unique_id=898685323]
+position = Vector2(-1, -11)
+script = ExtResource("4_i1dcw")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="interactable" unique_id=1865212257]
+position = Vector2(1, 5)
+shape = SubResource("CircleShape2D_w1x28")

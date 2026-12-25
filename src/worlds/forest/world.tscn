@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://k63dvu0owgq" path="res://src/worlds/forest/world.gd" id="1_5xkvv"]
 [ext_resource type="PackedScene" uid="uid://bta4oxeuiks27" path="res://src/entities/player/player.tscn" id="1_62w18"]
+[ext_resource type="PackedScene" uid="uid://uapja0ydekw8" path="res://src/entities/npc/chicken.tscn" id="3_5affs"]
 [ext_resource type="PackedScene" uid="uid://bjhxnlmcp8srs" path="res://src/entities/items/item.tscn" id="4_k8do8"]
 [ext_resource type="Texture2D" uid="uid://cuakcfksv7c4r" path="res://old/plant_images/grass4.png" id="9_w47uh"]
 [ext_resource type="Texture2D" uid="uid://d2mx3yc2no4yq" path="res://assets/tilesets/crops.png" id="12_c00qs"]
@@ -1245,6 +1246,7 @@ y_sort_enabled = true
 position = Vector2(832, 537)
 script = ExtResource("1_5xkvv")
 sheep_scene = ExtResource("22_5affs")
+chicken_scene = ExtResource("3_5affs")
 
 [node name="player" parent="." unique_id=1999436841 instance=ExtResource("1_62w18")]
 z_index = 1
@@ -1311,8 +1313,12 @@ position = Vector2(-192, 68)
 item_key_name = "carrot_seeds"
 
 [node name="WorldItem12" parent="worldItems" unique_id=1889113233 instance=ExtResource("4_k8do8")]
-position = Vector2(-295, -67)
+position = Vector2(-293, -71)
 item_key_name = "sheep"
+
+[node name="WorldItem13" parent="worldItems" unique_id=1918407125 instance=ExtResource("4_k8do8")]
+position = Vector2(-272, -63)
+item_key_name = "chicken"
 
 [node name="Tools" type="Node2D" parent="." unique_id=1645526096]
 z_index = 1

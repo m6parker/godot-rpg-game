@@ -125,4 +125,10 @@
 		"description": "fluffy",
 		"type": "animals"
 	},
+	{
+		"name": "chicken",
+		"price": 2,
+		"description": "full of eggs",
+		"type": "animals"
+	},
 ]
