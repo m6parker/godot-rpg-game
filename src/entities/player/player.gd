@@ -9,7 +9,9 @@ extends CharacterBody2D
 
 var _last_equipped_item: ItemData = null
 var _swing_tween: Tween = null
-var _facing_left: bool = false
+var _facing_left: bool = true
+var _walk_swing_time: float = 0.0
+@export var tool_grip_offset: Vector2 = Vector2(4.0, -5.0)
 
 
 func _ready() -> void:
@@ -24,7 +26,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_sync_held_tool()
-	_update_hand_facing()
+	_update_hand_facing(_delta)
 
 func _ensure_tool_behind_sprite() -> void:
 	if hand_anchor == null or animated_sprite == null:
@@ -33,22 +35,42 @@ func _ensure_tool_behind_sprite() -> void:
 	if hand_anchor.get_index() != target_idx:
 		move_child(hand_anchor, target_idx)
 		
-func _update_hand_facing() -> void:
+func _update_hand_facing(delta: float) -> void:
 	_ensure_tool_behind_sprite()
 	if hand_anchor == null or held_tool_sprite == null or not held_tool_sprite.visible:
 		return
 
-	if abs(velocity.x) > 1.0:
-		_facing_left = velocity.x < 0.0
-	else:
-		_facing_left = animated_sprite.flip_h
+	_facing_left = velocity.x < 0.0 if abs(velocity.x) > 1.0 else animated_sprite.flip_h
 
 	hand_anchor.scale.x = 1.0 if _facing_left else -1.0
 	held_tool_sprite.scale = Vector2(0.5, 0.5)
 	held_tool_sprite.flip_h = false
 
-	if _swing_tween == null or not _swing_tween.is_running():
-		held_tool_sprite.rotation = 0.0
+	held_tool_sprite.offset = Vector2.ZERO
+	held_tool_sprite.position = -tool_grip_offset
+
+	if _swing_tween != null and _swing_tween.is_running():
+		return
+
+	if velocity.length() > 1.0:
+		_walk_swing_time += delta * 10.0
+		var t := (sin(_walk_swing_time) + 1.0) * 0.5
+		hand_anchor.rotation = deg_to_rad(55.0 * t)
+	else:
+		_walk_swing_time = 0.0
+		hand_anchor.rotation = lerpf(hand_anchor.rotation, 0.0, clampf(delta * 15.0, 0.0, 1.0))
+
+func play_tool_swing() -> void:
+	if hand_anchor == null or held_tool_sprite == null or not held_tool_sprite.visible:
+		return
+
+	if _swing_tween != null and _swing_tween.is_running():
+		_swing_tween.kill()
+
+	hand_anchor.rotation = deg_to_rad(-35.0)
+	_swing_tween = create_tween()
+	_swing_tween.tween_property(hand_anchor, "rotation", deg_to_rad(45.0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_swing_tween.tween_property(hand_anchor, "rotation", 0.0, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 func _get_equipped_item_data() -> ItemData:
 	var equipped: Variant = Globals.get_equipped_item()
@@ -70,20 +92,6 @@ func _sync_held_tool() -> void:
 
 	held_tool_sprite.visible = not menu_blocking and held_tool_sprite.texture != null
 
-
-
-func play_tool_swing() -> void:
-	if held_tool_sprite == null or not held_tool_sprite.visible:
-		return
-
-	if _swing_tween != null and _swing_tween.is_running():
-		_swing_tween.kill()
-
-	var dir := -1.0 if _facing_left else 1.0
-	held_tool_sprite.rotation = deg_to_rad(-35.0 * dir)
-	_swing_tween = create_tween()
-	_swing_tween.tween_property(held_tool_sprite, "rotation", deg_to_rad(45.0 * dir), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_swing_tween.tween_property(held_tool_sprite, "rotation", 0.0, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
 func _physics_process(_delta: float) -> void:
