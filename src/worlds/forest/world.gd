@@ -245,11 +245,26 @@ func get_seedling_coords_fallback(full_coords: Vector2i) -> Vector2i:
 			return CROP_DATABASE[crop_pos]["seedling"]
 	return Vector2i(0, 0)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact"):
-		var equipped_item = Globals.get_equipped_item()
-		var equipped_name = equipped_item.item_name.to_lower() if equipped_item else ""
 
+func _unhandled_input(event: InputEvent) -> void:
+	if _is_ui_blocking_world_input():
+		return
+
+	var is_lmb: bool = false
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		is_lmb = mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT
+
+	var is_tool_action: bool = InputMap.has_action("use_tool") and event.is_action_pressed("use_tool", false)
+	var is_interact: bool = event.is_action_pressed("interact", false)
+
+	if not (is_lmb or is_tool_action or is_interact):
+		return
+
+	var equipped_item = Globals.get_equipped_item()
+	var equipped_name: String = equipped_item.item_name.to_lower() if equipped_item else ""
+
+	if is_lmb or is_tool_action:
 		if equipped_name == "hoe":
 			try_till()
 		elif resolve_animal_type_for_item(equipped_name) != "":
@@ -258,6 +273,41 @@ func _unhandled_input(event: InputEvent) -> void:
 			try_plant(get_crop_data_by_seed(equipped_name))
 		else:
 			try_harvest()
+		get_viewport().set_input_as_handled()
+		return
+
+	# E / interact: harvest if a crop is ready, otherwise allow tool/seed/animal fallback
+	if not _harvest_target.is_empty():
+		try_harvest()
+	elif equipped_name == "hoe":
+		try_till()
+	elif resolve_animal_type_for_item(equipped_name) != "":
+		try_spawn_animal(equipped_name)
+	elif get_crop_data_by_seed(equipped_name) != null:
+		try_plant(get_crop_data_by_seed(equipped_name))
+	get_viewport().set_input_as_handled()
+
+
+func _is_ui_blocking_world_input() -> bool:
+	if Globals.game_paused or get_tree().paused:
+		return true
+	var ui_manager := get_tree().get_first_node_in_group("ui_manager")
+	if ui_manager != null and ui_manager.has_method("is_any_menu_open"):
+		return bool(ui_manager.call("is_any_menu_open"))
+	return false
+
+
+func _use_equipped_tool() -> void:
+	var equipped_item = Globals.get_equipped_item()
+	var equipped_name = equipped_item.item_name.to_lower() if equipped_item else ""
+
+	if equipped_name == "hoe":
+		try_till()
+	elif resolve_animal_type_for_item(equipped_name) != "":
+		try_spawn_animal(equipped_name)
+	elif get_crop_data_by_seed(equipped_name) != null:
+		try_plant(get_crop_data_by_seed(equipped_name))
+		
 
 func try_spawn_animal(item_name: String) -> void:
 	var spawned := try_spawn_animal_from_item(item_name, player.global_position, player.z_index, "FARMING")

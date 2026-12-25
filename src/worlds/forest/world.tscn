@@ -1245,8 +1245,10 @@ radius = 25.0
 y_sort_enabled = true
 position = Vector2(832, 537)
 script = ExtResource("1_5xkvv")
+location_key = null
 sheep_scene = ExtResource("22_5affs")
 chicken_scene = ExtResource("3_5affs")
+animal_scenes = null
 
 [node name="player" parent="." unique_id=1999436841 instance=ExtResource("1_62w18")]
 z_index = 1

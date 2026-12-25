@@ -236,6 +236,7 @@ offset_right = 531.2848
 offset_bottom = 294.25
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="skills_page" type="Panel" parent="CanvasLayer/notebook" unique_id=663651496]
 visible = false
