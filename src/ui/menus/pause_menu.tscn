@@ -103,19 +103,18 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 703.0
-offset_top = 333.0
+offset_top = 307.5
 offset_right = 1130.0
-offset_bottom = 832.0
+offset_bottom = 857.5
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 13
 alignment = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="main_buttons" unique_id=1645040909]
 layout_mode = 2
-theme_override_constants/separation = 50
+theme_override_constants/separation = 24
 
-[node name="save_button" type="TextureButton" parent="main_buttons/VBoxContainer" unique_id=164122028]
+[node name="resume_button" type="TextureButton" parent="main_buttons/VBoxContainer" unique_id=164122028]
 custom_minimum_size = Vector2(150, 100)
 layout_mode = 2
 mouse_default_cursor_shape = 2
@@ -124,7 +123,34 @@ texture_pressed = ExtResource("5_1rudu")
 texture_hover = SubResource("AnimatedTexture_sh3jw")
 stretch_mode = 4
 
-[node name="Label" type="Label" parent="main_buttons/VBoxContainer/save_button" unique_id=332352255]
+[node name="Label" type="Label" parent="main_buttons/VBoxContainer/resume_button" unique_id=332352255]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -11.5
+offset_right = 40.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("2_jsa2b")
+theme_override_font_sizes/font_size = 45
+text = "resume"
+horizontal_alignment = 1
+
+[node name="save_button" type="TextureButton" parent="main_buttons/VBoxContainer" unique_id=848569968]
+custom_minimum_size = Vector2(150, 100)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("3_1rudu")
+texture_pressed = ExtResource("5_1rudu")
+texture_hover = SubResource("AnimatedTexture_sh3jw")
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="main_buttons/VBoxContainer/save_button" unique_id=825019212]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -215,6 +241,7 @@ text = "help"
 layout_mode = 2
 text = "back"
 
+[connection signal="pressed" from="main_buttons/VBoxContainer/resume_button" to="." method="_on_resume_button_pressed"]
 [connection signal="pressed" from="main_buttons/VBoxContainer/save_button" to="." method="_on_save_button_pressed"]
 [connection signal="pressed" from="main_buttons/VBoxContainer/settings_button" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="main_buttons/VBoxContainer/quit_button" to="." method="_on_quit_button_pressed"]

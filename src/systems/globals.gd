@@ -533,6 +533,9 @@ func create_item_by_name(name_id: String) -> ItemData:
 
 	return item
 
+func resume_game() -> void:
+	pass
+	
 # puts all save info into dictionary to save as json
 func save_game() -> void:
 	# saving world tiles (planted plants)

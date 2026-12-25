@@ -56,13 +56,21 @@ func update_skills_notebook() -> void:
 
 # ---------------- ui toggling ------------------------------
 
-func toggle_pause_menu() -> void:
+func set_pause_menu(paused: bool) -> void:
 	if pause_instance == null:
 		pause_instance = pause_menu_scene.instantiate()
 		add_child(pause_instance)
-	Globals.game_paused = !Globals.game_paused
-	get_tree().paused = Globals.game_paused
-	pause_instance.visible = Globals.game_paused
+	Globals.game_paused = paused
+	get_tree().paused = paused
+	pause_instance.visible = paused
+	if not paused and pause_instance.has_node("settings_container") and pause_instance.has_node("main_buttons"):
+		pause_instance.get_node("settings_container").visible = false
+		pause_instance.get_node("main_buttons").visible = true
+
+
+func toggle_pause_menu() -> void:
+	var next_paused := not (Globals.game_paused and pause_instance != null and pause_instance.visible)
+	set_pause_menu(next_paused)
 
 
 func toggle_notebook() -> void:
