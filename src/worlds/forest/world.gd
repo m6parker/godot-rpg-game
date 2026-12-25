@@ -12,6 +12,7 @@ const BUSHES_TILESET_SOURCE_ID = 6
 const CROPS_TILESET_SOURCE_ID = 7
 const SOIL_TILESET_SOURCE_ID = 9
 const SOIL_ATLAS_COORDS = Vector2i(0, 4)
+const MAX_TOOL_REACH_PIXELS := 96.0 # 32x32 tile size
 
 # growth stuff
 const STAGE_GROWTH_TIME = 5.0 # seconds per stage
@@ -314,17 +315,17 @@ func try_spawn_animal(item_name: String) -> void:
 	if not spawned:
 		push_warning("Failed to spawn animal for item '" + item_name + "' in " + location_key)
 
-func try_till() -> void:
-	var local_pos = soil_tile_map_layer.to_local(player.global_position)
-	var player_cell = soil_tile_map_layer.local_to_map(local_pos)
+func get_hovered_tile_cell(layer: TileMapLayer = soil_tile_map_layer) -> Vector2i:
+	var mouse_world := get_global_mouse_position()
+	var local_pos := layer.to_local(mouse_world)
+	return layer.local_to_map(local_pos)
 
-	if not is_valid_tilling_tile(player_cell):
-		print("Cannot till here!")
-		return
 
-	# place soil tile on soil layer
-	soil_tile_map_layer.set_cell(player_cell, SOIL_TILESET_SOURCE_ID, SOIL_ATLAS_COORDS)
-	Globals.increase_skill("FARMING")
+func is_cell_in_reach(cell: Vector2i, layer: TileMapLayer = soil_tile_map_layer) -> bool:
+	var cell_center := layer.to_global(layer.map_to_local(cell))
+	return player.global_position.distance_to(cell_center) <= MAX_TOOL_REACH_PIXELS
+
+
 
 func is_valid_tilling_tile(cell: Vector2i) -> bool:
 	# check if already soil
@@ -351,9 +352,25 @@ func _process(delta: float) -> void:
 	# update highlight color
 	update_preview()
 
+	
+func try_till() -> void:
+	var target_cell := get_hovered_tile_cell(soil_tile_map_layer)
+
+	if not is_cell_in_reach(target_cell, soil_tile_map_layer):
+		print("Too far to till!")
+		return
+
+	if not is_valid_tilling_tile(target_cell):
+		print("Cannot till here!")
+		return
+
+	soil_tile_map_layer.set_cell(target_cell, SOIL_TILESET_SOURCE_ID, SOIL_ATLAS_COORDS)
+	Globals.increase_skill("FARMING")
+
+
 func update_preview() -> void:
 	var equipped_item = Globals.get_equipped_item()
-	var equipped_name = equipped_item.item_name.to_lower() if equipped_item else ""
+	var equipped_name: String = equipped_item.item_name.to_lower() if equipped_item else ""
 	var seed_crop_data = get_crop_data_by_seed(equipped_name)
 
 	# hide preview if seeds or hoe is not equipped
@@ -361,24 +378,51 @@ func update_preview() -> void:
 		plant_preview.visible = false
 		return
 
-	var local_pos = soil_tile_map_layer.to_local(player.global_position)
-	var player_cell = soil_tile_map_layer.local_to_map(local_pos)
-	var cell_local_pos = soil_tile_map_layer.map_to_local(player_cell)
+	var target_cell := get_hovered_tile_cell(soil_tile_map_layer)
+	var cell_local_pos := soil_tile_map_layer.map_to_local(target_cell)
 	plant_preview.global_position = soil_tile_map_layer.to_global(cell_local_pos)
 
-	# valid check
-	var is_valid = false
+	var in_reach := is_cell_in_reach(target_cell, soil_tile_map_layer)
+	var is_valid := false
 	if equipped_name == "hoe":
-		is_valid = is_valid_tilling_tile(player_cell)
+		is_valid = in_reach and is_valid_tilling_tile(target_cell)
 	else:
-		is_valid = is_valid_planting_tile(player_cell)
+		is_valid = in_reach and is_valid_planting_tile(target_cell)
 
 	plant_preview.visible = true
 	if is_valid:
 		plant_preview.modulate = Color(0, 1, 0, 0.5)
+	elif not in_reach:
+		plant_preview.modulate = Color(1, 0.7, 0, 0.35)
 	else:
 		plant_preview.modulate = Color(1, 0, 0, 0.5)
 
+
+func try_plant(crop_info: Dictionary) -> void:
+	var target_cell := get_hovered_tile_cell(crops_tile_map_layer)
+
+	if not is_cell_in_reach(target_cell, crops_tile_map_layer):
+		print("Too far to plant!")
+		return
+
+	if not is_valid_planting_tile(target_cell):
+		print("cannot plant here!")
+		return
+
+	crops_tile_map_layer.set_cell(target_cell, crop_info["source_id"], crop_info["seedling"])
+	regrow_timers[target_cell] = {
+		"time": STAGE_GROWTH_TIME,
+		"stage": 0,
+		"middle_coords": crop_info["middle_coords"],
+		"empty_coords": crop_info['empty_coords'],
+		"full_coords": crop_info["full_coords"],
+		"source_id": crop_info["source_id"],
+		"layer": crops_tile_map_layer
+	}
+
+	Globals.remove_equipped_item()
+	Globals.increase_skill("FARMING")
+	
 func is_valid_planting_tile(cell: Vector2i) -> bool:
 	var ground_data = soil_tile_map_layer.get_cell_tile_data(cell)
 	var is_soil_tile = false
@@ -498,30 +542,6 @@ func harvest_tile(cell_coords: Vector2i, crop_info: Dictionary, target_layer: Ti
 	Globals.increase_skill("FARMING")
 	print("skills: ", Globals.playerSkills)
 
-func try_plant(crop_info: Dictionary) -> void:
-	var local_pos = crops_tile_map_layer.to_local(player.global_position)
-	var player_cell = crops_tile_map_layer.local_to_map(local_pos)
-
-	if not is_valid_planting_tile(player_cell):
-		print("cannot plant here!")
-		return
-
-	# plants start out in seedling stage
-	crops_tile_map_layer.set_cell(player_cell, crop_info["source_id"], crop_info["seedling"])
-	# plants will cycle thru the stages of growth
-	regrow_timers[player_cell] = {
-		"time": STAGE_GROWTH_TIME,
-		"stage": 0,
-		"middle_coords": crop_info["middle_coords"],
-		"empty_coords": crop_info['empty_coords'],
-		"full_coords": crop_info["full_coords"],
-		"source_id": crop_info["source_id"],
-		"layer": crops_tile_map_layer
-	}
-
-	# remove seeds from inventory
-	Globals.remove_equipped_item()
-	Globals.increase_skill("FARMING")
 
 func advance_growth_stage(cell_coords: Vector2i) -> void:
 	var timer_data = regrow_timers[cell_coords]
