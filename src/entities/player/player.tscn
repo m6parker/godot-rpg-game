@@ -23,9 +23,6 @@
 [ext_resource type="Texture2D" uid="uid://x8hvjrp70uu0" path="res://assets/ui/notebook/turn_page_button_hovered.png" id="18_fjj3i"]
 [ext_resource type="PackedScene" uid="uid://d3ojrttmko6e7" path="res://src/ui/menus/skill_tree.tscn" id="21_fjj3i"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_oul6g"]
-size = Vector2(12.108313, 5.710833)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_8t03j"]
 atlas = ExtResource("2_hg6s5")
 region = Rect2(0, 0, 32, 32)
@@ -130,6 +127,9 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_oul6g"]
+size = Vector2(12.108313, 5.710833)
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_8t03j"]
 radius = 9.0
 
@@ -159,16 +159,24 @@ y_sort_enabled = true
 script = ExtResource("1_rkbax")
 move_speed = 200.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=890922905]
-position = Vector2(0, -2.6417718)
-scale = Vector2(0.82587886, 0.82587886)
-shape = SubResource("RectangleShape2D_oul6g")
+[node name="HandAnchor" type="Marker2D" parent="." unique_id=1168537720]
+position = Vector2(-2, -4)
+scale = Vector2(0.99999994, 0.99999994)
+
+[node name="HeldToolSprite" type="Sprite2D" parent="HandAnchor" unique_id=2045687172]
+visible = false
+position = Vector2(-6.0000005, 7.000001)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1162580500]
 position = Vector2(0, -12.000001)
 scale = Vector2(0.82587886, 0.82587886)
 sprite_frames = SubResource("SpriteFrames_tqiix")
 animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=890922905]
+position = Vector2(0, -2.6417718)
+scale = Vector2(0.82587886, 0.82587886)
+shape = SubResource("RectangleShape2D_oul6g")
 
 [node name="CollectionArea" type="Area2D" parent="." unique_id=1164398298]
 position = Vector2(0, -10)
