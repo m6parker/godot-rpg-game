@@ -7,15 +7,30 @@ extends Panel
 @export var slot_index: int = -1
 var is_dragging := false
 var is_hovered_with_drag := false
+@export var item: ItemData
+@export var tooltip: PanelContainer
 
 
 func _ready() -> void:
 	if icon:
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if hover_sprite and hover_sprite is Control:
+		(hover_sprite as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if count_label:
 		count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_entered.connect(_on_mouse_entered)
+	mouse_exited.connect(_on_mouse_exited)
 
+func _on_mouse_entered() -> void:
+	if is_dragging:
+		return
+	if item != null and tooltip != null:
+		tooltip.show_for_item(item)
 
+func _on_mouse_exited() -> void:
+	if tooltip != null:
+		tooltip.hide_tooltip()
+		
 func _extract_item(data: Variant) -> ItemData:
 	if data is InventoryStack:
 		return (data as InventoryStack).item
@@ -70,6 +85,9 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 		return null
 
 	is_dragging = true
+	
+	if tooltip != null:
+		tooltip.hide_tooltip()
 
 	# show item being moved under cursor
 	var preview = TextureRect.new()
@@ -219,11 +237,13 @@ func _hide_hover_visuals() -> void:
 
 
 func display_item(data: Variant) -> void:
+	var stack := data as InventoryStack
+	var item_res := _extract_item(data)
+	item = item_res
+
 	if icon == null:
 		return
 
-	var stack := data as InventoryStack
-	var item_res := _extract_item(data)
 	if item_res != null:
 		icon.texture = item_res.item_texture
 		icon.modulate.a = 1.0
@@ -239,6 +259,8 @@ func display_item(data: Variant) -> void:
 		if count_label:
 			count_label.text = ""
 			count_label.hide()
+		if tooltip != null:
+			tooltip.hide_tooltip()
 
 
 func _gui_input(event: InputEvent) -> void:

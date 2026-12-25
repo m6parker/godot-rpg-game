@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://bncbcm7p58c86"]
+
+[ext_resource type="Script" uid="uid://bvpjs0a8y2x74" path="res://src/ui/item_tooltip.gd" id="1_dhvbp"]
+[ext_resource type="FontFile" uid="uid://cr5g1xc8awllf" path="res://assets/fonts/Pixel Game.otf" id="2_lih1t"]
+
+[node name="ItemTooltip" type="PanelContainer" unique_id=590816298]
+z_index = 100
+mouse_filter = 2
+script = ExtResource("1_dhvbp")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=73157246]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1802667804]
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=560432945]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_lih1t")
+theme_override_font_sizes/font_size = 33
+text = "Name"
+
+[node name="TypeLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1367031979]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_lih1t")
+theme_override_font_sizes/font_size = 33
+text = "Type"

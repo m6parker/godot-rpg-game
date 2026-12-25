@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" uid="uid://c4b2i7mdsvkx5" path="res://assets/ui/notebook/turn_page_button_pressed.png" id="17_5qgjf"]
 [ext_resource type="Texture2D" uid="uid://x8hvjrp70uu0" path="res://assets/ui/notebook/turn_page_button_hovered.png" id="18_fjj3i"]
 [ext_resource type="PackedScene" uid="uid://d3ojrttmko6e7" path="res://src/ui/menus/skill_tree.tscn" id="21_fjj3i"]
+[ext_resource type="PackedScene" uid="uid://bncbcm7p58c86" path="res://src/ui/item_tooltip.tscn" id="23_3d0mj"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8t03j"]
 atlas = ExtResource("2_hg6s5")
@@ -187,6 +188,10 @@ shape = SubResource("CircleShape2D_8t03j")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2137896441]
 script = ExtResource("4_kc3pt")
+
+[node name="ItemTooltip" parent="CanvasLayer" unique_id=590816298 instance=ExtResource("23_3d0mj")]
+offset_right = 61.0
+offset_bottom = 72.0
 
 [node name="health_stats" type="Panel" parent="CanvasLayer" unique_id=2031243829]
 self_modulate = Color(1, 1, 1, 0)
@@ -555,12 +560,13 @@ theme_override_constants/v_separation = 42
 columns = 3
 script = ExtResource("12_yllr7")
 
-[node name="item_slot" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1591176059]
+[node name="item_slot" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1591176059 node_paths=PackedStringArray("tooltip")]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
 layout_mode = 2
 script = ExtResource("5_hg6s5")
 slot_index = 0
+tooltip = NodePath("../../../../ItemTooltip")
 
 [node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot" unique_id=1304965243]
 texture_filter = 1
@@ -597,12 +603,13 @@ theme_override_fonts/font = ExtResource("12_p2qdy")
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="item_slot2" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1542478168]
+[node name="item_slot2" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1542478168 node_paths=PackedStringArray("tooltip")]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
 layout_mode = 2
 script = ExtResource("5_hg6s5")
 slot_index = 1
+tooltip = NodePath("../../../../ItemTooltip")
 
 [node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot2" unique_id=283825232]
 texture_filter = 1
@@ -639,12 +646,13 @@ theme_override_fonts/font = ExtResource("12_p2qdy")
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="item_slot3" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=820120319]
+[node name="item_slot3" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=820120319 node_paths=PackedStringArray("tooltip")]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
 layout_mode = 2
 script = ExtResource("5_hg6s5")
 slot_index = 2
+tooltip = NodePath("../../../../ItemTooltip")
 
 [node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot3" unique_id=1031705166]
 texture_filter = 1
@@ -681,12 +689,13 @@ theme_override_fonts/font = ExtResource("12_p2qdy")
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="item_slot4" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1712741286]
+[node name="item_slot4" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1712741286 node_paths=PackedStringArray("tooltip")]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
 layout_mode = 2
 script = ExtResource("5_hg6s5")
 slot_index = 3
+tooltip = NodePath("../../../../ItemTooltip")
 
 [node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot4" unique_id=1122843554]
 texture_filter = 1
@@ -723,12 +732,13 @@ theme_override_fonts/font = ExtResource("12_p2qdy")
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="item_slot5" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1023734546]
+[node name="item_slot5" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1023734546 node_paths=PackedStringArray("tooltip")]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
 layout_mode = 2
 script = ExtResource("5_hg6s5")
 slot_index = 4
+tooltip = NodePath("../../../../ItemTooltip")
 
 [node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot5" unique_id=1731568845]
 texture_filter = 1
@@ -765,12 +775,13 @@ theme_override_fonts/font = ExtResource("12_p2qdy")
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="item_slot6" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1531857010]
+[node name="item_slot6" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1531857010 node_paths=PackedStringArray("tooltip")]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
 layout_mode = 2
 script = ExtResource("5_hg6s5")
 slot_index = 5
+tooltip = NodePath("../../../../ItemTooltip")
 
 [node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot6" unique_id=353923126]
 texture_filter = 1
@@ -807,12 +818,13 @@ theme_override_fonts/font = ExtResource("12_p2qdy")
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="item_slot7" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1243689147]
+[node name="item_slot7" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1243689147 node_paths=PackedStringArray("tooltip")]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
 layout_mode = 2
 script = ExtResource("5_hg6s5")
 slot_index = 6
+tooltip = NodePath("../../../../ItemTooltip")
 
 [node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot7" unique_id=1737973896]
 texture_filter = 1
@@ -849,12 +861,13 @@ theme_override_fonts/font = ExtResource("12_p2qdy")
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="item_slot8" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=2113873614]
+[node name="item_slot8" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=2113873614 node_paths=PackedStringArray("tooltip")]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
 layout_mode = 2
 script = ExtResource("5_hg6s5")
 slot_index = 7
+tooltip = NodePath("../../../../ItemTooltip")
 
 [node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot8" unique_id=952452444]
 texture_filter = 1
@@ -891,12 +904,13 @@ theme_override_fonts/font = ExtResource("12_p2qdy")
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="item_slot9" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1821830100]
+[node name="item_slot9" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1821830100 node_paths=PackedStringArray("tooltip")]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
 layout_mode = 2
 script = ExtResource("5_hg6s5")
 slot_index = 8
+tooltip = NodePath("../../../../ItemTooltip")
 
 [node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot9" unique_id=1865058195]
 texture_filter = 1
