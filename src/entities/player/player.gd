@@ -14,6 +14,7 @@ var _walk_swing_time: float = 0.0
 @export var tool_grip_offset: Vector2 = Vector2(4.0, -5.0)
 
 
+
 func _ready() -> void:
 	$CollectionArea.area_entered.connect(_on_item_collected)
 	Globals.skill_increased.connect(_on_skill_increased)
@@ -131,6 +132,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			ui.toggle_craft_station()
 		elif Globals.can_brew:
 			ui.toggle_brew_station()
+	
+	if not (event is InputEventMouseButton):
+		return
+	if not event.pressed:
+		return
+
+	if Globals.get(&"crafting_open") or Globals.get(&"brewing_open"):
+		return
 
 
 func _on_item_collected(area: Area2D) -> void:
