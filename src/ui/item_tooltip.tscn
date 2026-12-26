@@ -42,3 +42,17 @@ theme_override_fonts/font = ExtResource("2_lih1t")
 theme_override_font_sizes/font_size = 55
 text = "type"
 vertical_alignment = 1
+
+[node name="DescriptionLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1558125110]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_lih1t")
+theme_override_font_sizes/font_size = 55
+text = "type"
+vertical_alignment = 1
+
+[node name="AttributesLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=212166545]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_lih1t")
+theme_override_font_sizes/font_size = 55
+text = "type"
+vertical_alignment = 1

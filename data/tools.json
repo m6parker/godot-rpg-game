@@ -2,7 +2,7 @@
 	{
 		"name": "hoe",
 		"price": 10,
-		"description": "test",
+		"description": "can till soil for seeds",
 		"type": "farming"
 	}
 ]
