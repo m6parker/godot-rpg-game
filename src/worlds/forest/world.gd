@@ -91,6 +91,18 @@ func _exit_tree() -> void:
 		crop_interactable.set_bubble_for_player(player, false)
 	super._exit_tree()
 
+func _process(delta: float) -> void:
+	# growth loop
+	for cell in regrow_timers.keys().duplicate():
+		regrow_timers[cell]["time"] -= delta
+		if regrow_timers[cell]["time"] <= 0:
+			advance_growth_stage(cell)
+
+	sync_harvest_indicator()
+	update_harvest_highlight(delta)
+	# update highlight color
+	update_preview()
+
 func find_crop_in_database(coords: Vector2i, source_id: int) -> Variant:
 	if coords == Vector2i(-1, -1):
 		return null
@@ -341,17 +353,6 @@ func is_valid_tilling_tile(cell: Vector2i) -> bool:
 
 	return true
 
-func _process(delta: float) -> void:
-	# growth loop
-	for cell in regrow_timers.keys().duplicate():
-		regrow_timers[cell]["time"] -= delta
-		if regrow_timers[cell]["time"] <= 0:
-			advance_growth_stage(cell)
-
-	sync_harvest_indicator()
-	# update highlight color
-	update_preview()
-
 	
 func try_till() -> void:
 	var target_cell := get_hovered_tile_cell(soil_tile_map_layer)
@@ -410,6 +411,7 @@ func try_plant(crop_info: Dictionary) -> void:
 		return
 
 	crops_tile_map_layer.set_cell(target_cell, crop_info["source_id"], crop_info["seedling"])
+	print("planted:", target_cell, " layer y_sort:", crops_tile_map_layer.y_sort_enabled, " z:", crops_tile_map_layer.z_index, " player z:", player.z_index)
 	regrow_timers[target_cell] = {
 		"time": STAGE_GROWTH_TIME,
 		"stage": 0,
@@ -435,6 +437,30 @@ func is_valid_planting_tile(cell: Vector2i) -> bool:
 		return false
 
 	return true
+
+func update_harvest_highlight(_delta: float) -> void:
+	if harvest_highlight == null:
+		return
+
+	if _harvest_target.is_empty() or _is_ui_blocking_world_input():
+		harvest_highlight.visible = false
+		return
+
+	var target_layer: TileMapLayer = _harvest_target["layer"]
+	var target_cell: Vector2i = _harvest_target["cell"]
+
+	var equipped_item = Globals.get_equipped_item()
+	var equipped_name: String = equipped_item.item_name.to_lower() if equipped_item else ""
+	if equipped_name == "hoe" or get_crop_data_by_seed(equipped_name) != null:
+		if plant_preview != null and plant_preview.visible:
+			harvest_highlight.visible = false
+			return
+
+	harvest_highlight.global_position = target_layer.to_global(target_layer.map_to_local(target_cell))
+	harvest_highlight.visible = true
+	#var player_node := _find_player_node()
+	#if player_node != null:
+		#harvest_highlight.z_index = player_node.z_index - 1
 
 func find_harvestable_crop() -> Dictionary:
 	var offsets = [

@@ -5,6 +5,9 @@ class_name LocationScene
 @export var sheep_scene: PackedScene
 @export var chicken_scene: PackedScene
 @export var animal_scenes: Dictionary = {} # e.g. {"sheep": preload("res://.../sheep.tscn")}
+const TILE_SIZE_PX := 32.0
+var harvest_highlight: Sprite2D = null
+var _harvest_pulse_time: float = 0.0
 
 const ITEM_TO_ANIMAL: Dictionary = {
 	"sheep": "sheep",
@@ -19,7 +22,8 @@ func _ready() -> void:
 	Globals.restore_scene_dropped_items.call_deferred(self, location_key)
 	_apply_transition_spawn()
 	load_location_state()
-
+	_setup_harvest_highlight()
+	
 func _exit_tree() -> void:
 	if Globals.is_loading_save or _has_saved_on_exit:
 		return
@@ -194,3 +198,25 @@ func load_location_state() -> void:
 func save_world_state() -> void:
 	var is_explicit_save := is_inside_tree() and not _has_saved_on_exit
 	save_location_state(is_explicit_save)
+	
+func _setup_harvest_highlight() -> void:
+	harvest_highlight = Sprite2D.new()
+	harvest_highlight.name = "HarvestHighlight"
+	harvest_highlight.visible = false
+	harvest_highlight.z_as_relative = false
+	harvest_highlight.z_index = 1
+
+	var size := int(TILE_SIZE_PX)
+	var border_px := 1 
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var border_color := Color(0.0, 0.922, 0.306, 0.518)
+
+	for x in range(size):
+		for y in range(size):
+			var on_border := x < border_px or x >= size - border_px or y < border_px or y >= size - border_px
+			if on_border:
+				img.set_pixel(x, y, border_color)
+
+	harvest_highlight.texture = ImageTexture.create_from_image(img)
+	harvest_highlight.modulate = Color.WHITE
+	add_child(harvest_highlight)
