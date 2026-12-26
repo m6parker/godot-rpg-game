@@ -35,3 +35,24 @@ func _update_position() -> void:
 	target_pos.x = clamp(target_pos.x, 0.0, max(0.0, viewport_size.x - size.x))
 	target_pos.y = clamp(target_pos.y, 0.0, max(0.0, viewport_size.y - size.y))
 	global_position = target_pos
+	
+	
+func show_text(title: String, description: String = "") -> void:
+	if name_label != null:
+		name_label.visible = false
+		#name_label.text = title
+		#name_label.visible = title != ""
+
+	if type_label != null:
+		type_label.text = description
+		type_label.visible = description != ""
+
+	reset_size()
+	visible = true
+
+	if has_method("_update_position"):
+		_update_position()
+	elif has_method("update_position"):
+		_update_position()
+	else:
+		global_position = get_global_mouse_position() + Vector2(12, 12)

@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://d0yr6ntd3k6k5" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame8.png" id="15_8q48a"]
 [ext_resource type="Texture2D" uid="uid://qx8dor5kbb6l" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame9.png" id="16_47whx"]
 [ext_resource type="Texture2D" uid="uid://c7bvbmgwqster" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame10.png" id="17_nel83"]
+[ext_resource type="PackedScene" uid="uid://bnxs3ejh2evn8" path="res://src/ui/menus/controls_menu.tscn" id="20_3nbvw"]
 
 [sub_resource type="AnimatedTexture" id="AnimatedTexture_sh3jw"]
 frames = 15
@@ -192,7 +193,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("2_jsa2b")
 theme_override_font_sizes/font_size = 45
-text = "settings"
+text = "controls"
 horizontal_alignment = 1
 
 [node name="quit_button" type="TextureButton" parent="main_buttons/VBoxContainer" unique_id=1021429129]
@@ -240,6 +241,10 @@ text = "help"
 [node name="back_button2" type="Button" parent="settings_container" unique_id=1224267787]
 layout_mode = 2
 text = "back"
+
+[node name="ControlsMenu" parent="." unique_id=654298627 instance=ExtResource("20_3nbvw")]
+visible = false
+layout_mode = 1
 
 [connection signal="pressed" from="main_buttons/VBoxContainer/resume_button" to="." method="_on_resume_button_pressed"]
 [connection signal="pressed" from="main_buttons/VBoxContainer/save_button" to="." method="_on_save_button_pressed"]

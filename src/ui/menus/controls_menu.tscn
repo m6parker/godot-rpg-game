@@ -1,0 +1,208 @@
+[gd_scene format=3 uid="uid://bnxs3ejh2evn8"]
+
+[ext_resource type="Script" uid="uid://b6ydulicm7cl6" path="res://src/ui/menus/controls_menu.gd" id="1_wajuk"]
+[ext_resource type="Texture2D" uid="uid://bikawv32io04k" path="res://assets/ui/main_menu/controls_menu.png" id="1_xf82t"]
+[ext_resource type="FontFile" uid="uid://cr5g1xc8awllf" path="res://assets/fonts/Pixel Game.otf" id="2_oa63r"]
+[ext_resource type="Texture2D" uid="uid://c45qxqmp38gqo" path="res://assets/ui/main_menu/stone_button.png" id="3_oa63r"]
+[ext_resource type="Texture2D" uid="uid://dih3biyuqbr64" path="res://assets/ui/main_menu/stone_button_pressed.png" id="4_7dl0v"]
+[ext_resource type="PackedScene" uid="uid://bncbcm7p58c86" path="res://src/ui/item_tooltip.tscn" id="7_kw8l5"]
+
+[node name="ControlsMenu" type="Control" unique_id=654298627 node_paths=PackedStringArray("tooltip")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_wajuk")
+tooltip = NodePath("ItemTooltip")
+
+[node name="ItemTooltip" parent="." unique_id=590816298 instance=ExtResource("7_kw8l5")]
+layout_mode = 0
+offset_right = 61.0
+offset_bottom = 72.0
+
+[node name="w_label" type="Label" parent="." unique_id=2056602555]
+z_index = 1
+layout_mode = 0
+offset_left = 816.0
+offset_top = 211.0
+offset_right = 902.0
+offset_bottom = 313.0
+tooltip_text = "movement up"
+mouse_filter = 1
+theme_override_colors/font_color = Color(0, 0, 0, 0.5137255)
+theme_override_fonts/font = ExtResource("2_oa63r")
+theme_override_font_sizes/font_size = 100
+text = "w"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="d_label" type="Label" parent="." unique_id=337495458]
+z_index = 1
+layout_mode = 0
+offset_left = 992.0
+offset_top = 348.0
+offset_right = 1078.0
+offset_bottom = 450.0
+mouse_filter = 1
+theme_override_colors/font_color = Color(0, 0, 0, 0.5137255)
+theme_override_fonts/font = ExtResource("2_oa63r")
+theme_override_font_sizes/font_size = 100
+text = "d"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="s_label" type="Label" parent="." unique_id=1544352180]
+z_index = 1
+layout_mode = 0
+offset_left = 864.0
+offset_top = 347.0
+offset_right = 950.0
+offset_bottom = 449.0
+mouse_filter = 1
+theme_override_colors/font_color = Color(0, 0, 0, 0.5137255)
+theme_override_fonts/font = ExtResource("2_oa63r")
+theme_override_font_sizes/font_size = 100
+text = "s"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="a_label" type="Label" parent="." unique_id=282335428]
+z_index = 1
+layout_mode = 0
+offset_left = 732.0
+offset_top = 349.0
+offset_right = 818.0
+offset_bottom = 451.0
+mouse_filter = 1
+theme_override_colors/font_color = Color(0, 0, 0, 0.5137255)
+theme_override_fonts/font = ExtResource("2_oa63r")
+theme_override_font_sizes/font_size = 100
+text = "a"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="e_label" type="Label" parent="." unique_id=2129769330]
+z_index = 1
+layout_mode = 0
+offset_left = 682.0
+offset_top = 696.0
+offset_right = 768.0
+offset_bottom = 798.0
+mouse_filter = 1
+theme_override_colors/font_color = Color(0, 0, 0, 0.5137255)
+theme_override_fonts/font = ExtResource("2_oa63r")
+theme_override_font_sizes/font_size = 100
+text = "e"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="shift_label" type="Label" parent="." unique_id=1328213966]
+z_index = 1
+layout_mode = 0
+offset_left = 656.0
+offset_top = 517.0
+offset_right = 849.0
+offset_bottom = 619.0
+mouse_filter = 1
+theme_override_colors/font_color = Color(0, 0, 0, 0.5137255)
+theme_override_fonts/font = ExtResource("2_oa63r")
+theme_override_font_sizes/font_size = 78
+text = "shift"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="tab_label" type="Label" parent="." unique_id=1255302642]
+z_index = 1
+layout_mode = 0
+offset_left = 986.0
+offset_top = 517.0
+offset_right = 1153.0
+offset_bottom = 619.0
+mouse_filter = 1
+theme_override_colors/font_color = Color(0, 0, 0, 0.5137255)
+theme_override_fonts/font = ExtResource("2_oa63r")
+theme_override_font_sizes/font_size = 100
+text = "tab"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="esc_label" type="Label" parent="." unique_id=1561977539]
+z_index = 1
+layout_mode = 0
+offset_left = 1011.0
+offset_top = 695.0
+offset_right = 1178.0
+offset_bottom = 797.0
+tooltip_text = "pause game"
+mouse_filter = 1
+theme_override_colors/font_color = Color(0, 0, 0, 0.5137255)
+theme_override_fonts/font = ExtResource("2_oa63r")
+theme_override_font_sizes/font_size = 78
+text = "esc"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="background" type="ColorRect" parent="." unique_id=1322831707]
+layout_mode = 0
+offset_left = -178.0
+offset_top = -114.0
+offset_right = 2004.7122
+offset_bottom = 1151.0
+mouse_filter = 2
+color = Color(0.13725491, 0.13725491, 0.13725491, 0.50980395)
+
+[node name="controls_label" type="Label" parent="." unique_id=2139466304]
+z_index = 1
+layout_mode = 0
+offset_left = 771.0
+offset_top = -15.0
+offset_right = 1146.0
+offset_bottom = 162.0
+theme_override_fonts/font = ExtResource("2_oa63r")
+theme_override_font_sizes/font_size = 100
+text = "controls"
+vertical_alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=975337706]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 483.0
+offset_top = 65.0
+offset_right = 837.0
+offset_bottom = 425.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("1_xf82t")
+stretch_mode = 4
+
+[node name="back_button" type="TextureButton" parent="TextureRect" unique_id=1306005730]
+layout_mode = 0
+offset_left = 131.6
+offset_top = 290.4
+offset_right = 395.6
+offset_bottom = 352.4
+scale = Vector2(0.3, 0.3)
+texture_normal = ExtResource("3_oa63r")
+texture_pressed = ExtResource("4_7dl0v")
+
+[node name="Label" type="Label" parent="TextureRect/back_button" unique_id=1091977942]
+texture_filter = 1
+layout_mode = 0
+offset_left = 86.666595
+offset_top = 11.999934
+offset_right = 153.6666
+offset_bottom = 50.999935
+theme_override_fonts/font = ExtResource("2_oa63r")
+theme_override_font_sizes/font_size = 38
+text = "back"
+
+[connection signal="pressed" from="TextureRect/back_button" to="." method="_on_back_button_pressed"]
