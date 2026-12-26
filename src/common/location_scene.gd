@@ -31,6 +31,9 @@ func _exit_tree() -> void:
 	save_location_state()
 
 func _apply_transition_spawn() -> void:
+	if Globals.is_loading_save:
+		Globals.target_transition_marker = ""
+		return
 	if Globals.target_transition_marker == "":
 		return
 	var player_node := find_child("player", true, false) as Node2D
