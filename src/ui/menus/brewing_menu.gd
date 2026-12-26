@@ -116,42 +116,48 @@ func check_recipe() -> ItemData:
 # after the recipe is confirmed
 func _on_brew_button_pressed() -> void:
 	var base_recipe = check_recipe()
-	
-	if base_recipe != null:
-		var finalized_potion = base_recipe.duplicate()
-		var total_quality: float = 0.0
-		var ingredient_count: int = 0
-		
-		# check quality attribute of each ingredient item
-		for entry in Globals.brewing_slots:
-			var item := _extract_item(entry)
-			if item != null and item.quality > 0:
-				total_quality += item.quality
-				ingredient_count += 1
-					
-		# calculate average quality
-		if ingredient_count > 0:
-			var avg_quality = total_quality / ingredient_count
-			finalized_potion.quality = snapped(avg_quality, 0.01)
-		else:
-			finalized_potion.quality = 0.0
-		
-		var result_stack := InventoryStack.new()
-		result_stack.item = finalized_potion
-		result_stack.count = 1
-		Globals.brewing_result = result_stack
-		print("new potion: ", finalized_potion.item_name, " (quality: ", finalized_potion.quality, ")")
-		
-		Globals.brewing_slots[0] = null
-		Globals.brewing_slots[1] = null
-		Globals.brewing_slots[2] = null
-		
-		Globals.inventory_updated.emit()
-		Globals.brewing_updated.emit()
-		
-		Globals.increase_skill("Brewing")
-	else:
+	if base_recipe == null:
 		print("error someting went wrong!")
+		return
+
+	var finalized_potion := base_recipe.duplicate() as ItemData
+	var total_stars := 0
+	var ingredient_count := 0
+
+	# only average ingredients in slots 0 and 1 (slot 2 is the bottle/vessel)
+	for i in range(2):
+		var stack := Globals.brewing_slots[i] as InventoryStack
+		if stack != null and stack.item != null:
+			var stars := Globals.get_stack_quality_stars(stack) if Globals.has_method("get_stack_quality_stars") else int(stack.get("quality_stars"))
+			if stars > 0:
+				total_stars += stars
+				ingredient_count += 1
+
+	var result_stars := 1
+	if ingredient_count > 0:
+		# Round to nearest 1–3 star tier (or use floori/mini for stricter brewing)
+		result_stars = clampi(int(round(float(total_stars) / float(ingredient_count))), 1, 3)
+
+	# todo boost by 1 star on high brewing skill, or keep based on ingredients
+	# var brewing_lvl: int = int(Globals.playerSkills.get("BREWING", 0))
+
+	var result_stack := InventoryStack.new()
+	result_stack.item = finalized_potion
+	result_stack.count = 1
+	if "quality_stars" in result_stack:
+		result_stack.quality_stars = result_stars
+
+	Globals.brewing_result = result_stack
+	print("new potion: ", finalized_potion.item_name, " (stars: ", result_stars, ")")
+
+	Globals.brewing_slots[0] = null
+	Globals.brewing_slots[1] = null
+	Globals.brewing_slots[2] = null
+
+	Globals.inventory_updated.emit()
+	Globals.brewing_updated.emit()
+
+	Globals.increase_skill("Brewing")
 
 
 func _on_flame_button_pressed() -> void:

@@ -7,12 +7,27 @@ extends PanelContainer
 
 @export var cursor_offset := Vector2(16, 16)
 
+const MAX_STARS := 3
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	type_label.visible = false
 
-func show_for_item(item: ItemData) -> void:
+func show_for_stack(stack: InventoryStack) -> void:
+	if stack == null or stack.item == null:
+		hide_tooltip()
+		return
+
+	var stars := 1
+	if Globals != null and Globals.has_method("get_stack_quality_stars"):
+		stars = clampi(int(Globals.call("get_stack_quality_stars", stack)), 0, MAX_STARS)
+	elif "quality_stars" in stack:
+		stars = clampi(int(stack.quality_stars), 0, MAX_STARS)
+
+	show_for_item(stack.item, stars)
+
+func show_for_item(item: ItemData, quality_stars: int = -1) -> void:
 	if item == null:
 		hide_tooltip()
 		return
@@ -26,8 +41,21 @@ func show_for_item(item: ItemData) -> void:
 	description_label.text = item.description
 	description_label.visible = item.description != ""
 
-	var attr_text = str(item.quality)
-	attributes_label.text = "qualtiy: " + attr_text
+	var stars := quality_stars
+	if Globals != null and Globals.has_method("item_supports_quality") and not Globals.item_supports_quality(item):
+		stars = 0
+	elif stars < 0:
+		if "quality" in item and float(item.quality) > 0.0:
+			stars = clampi(int(round(float(item.quality))), 1, MAX_STARS)
+		else:
+			stars = 1
+	else:
+		stars = clampi(stars, 0, MAX_STARS)
+
+	var attr_text := ""
+	if stars > 0:
+		attr_text = "Quality: " + "★".repeat(stars) + "☆".repeat(MAX_STARS - stars)
+	attributes_label.text = attr_text
 	attributes_label.visible = attr_text != ""
 
 	reset_size()

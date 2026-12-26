@@ -13,6 +13,9 @@ signal skill_increased(skill_type: String, amount: int)
 signal gold_changed(new_amount: int)
 signal night_state_changed(is_night: bool)
 
+const MIN_QUALITY_STARS := 1
+const MAX_QUALITY_STARS := 3
+
 @export var day_duration: float = 120.0 # seconds per day
 var time: float = 0.5
 var is_night: bool = false
@@ -24,7 +27,7 @@ var is_loading_save: bool = false
 var player_name: String = "player_name"
 var world: String = "World"
 var target_transition_marker: String = ""
-var PLAYER_INVENTORY_SIZE = 9 #ui slots in basket
+var PLAYER_INVENTORY_SIZE = 9 # ui slots in basket
 var player_position: Vector2 = Vector2.ZERO
 var current_scene_path: String = "" # track where player is
 
@@ -88,6 +91,47 @@ func _setup_inventory(size: int) -> void:
 
 const WORLD_ITEM_SCENE: PackedScene = preload("res://src/entities/items/item.tscn")
 
+
+func normalize_quality_stars(raw_quality: Variant, default_stars: int = 1) -> int:
+	if raw_quality == null:
+		return clampi(default_stars, 0, MAX_QUALITY_STARS)
+	if raw_quality is int:
+		return clampi(raw_quality, 0, MAX_QUALITY_STARS)
+	if raw_quality is float:
+		if is_nan(raw_quality) or raw_quality <= 0.0:
+			return clampi(default_stars, 0, MAX_QUALITY_STARS)
+		return clampi(int(round(raw_quality)), 0, MAX_QUALITY_STARS)
+	return clampi(default_stars, 0, MAX_QUALITY_STARS)
+
+
+func get_stack_quality_stars(stack: InventoryStack, default_stars: int = 1) -> int:
+	if stack == null:
+		return 0
+	if stack.item != null and not item_supports_quality(stack.item):
+		return 0
+	if stack.has_method("get_quality_stars"):
+		return clampi(int(stack.call("get_quality_stars")), 0, MAX_QUALITY_STARS)
+	if "quality_stars" in stack:
+		return normalize_quality_stars(stack.quality_stars, default_stars)
+	if stack.item != null and "quality" in stack.item:
+		return normalize_quality_stars(stack.item.quality, default_stars)
+	return clampi(default_stars, 0, MAX_QUALITY_STARS)
+
+
+func _stacks_match_for_merge(target_stack: InventoryStack, incoming_stack: InventoryStack) -> bool:
+	if target_stack == null or incoming_stack == null:
+		return false
+	if target_stack.item == null or incoming_stack.item == null:
+		return false
+	if target_stack.has_method("can_stack_with"):
+		return bool(target_stack.call("can_stack_with", incoming_stack))
+	if target_stack.item.item_name != incoming_stack.item.item_name:
+		return false
+	if target_stack.item.max_stack <= 1 or incoming_stack.item.max_stack <= 1:
+		return false
+	return get_stack_quality_stars(target_stack) == get_stack_quality_stars(incoming_stack)
+
+
 func drop_item_from_slot(source_type: String, source_index: int) -> void:
 	var source_array := _get_array_for_container(source_type)
 	var stack: InventoryStack = null
@@ -142,49 +186,50 @@ func drop_item_from_slot(source_type: String, source_index: int) -> void:
 	if has_signal("brewing_updated"):
 		brewing_updated.emit()
 
+
 func add_stack(stack: InventoryStack) -> bool:
 	if stack == null or stack.item == null or stack.count <= 0:
 		return false
-	var had_empty := player_inventory.find(null) != -1
-	var ok := add_item(stack.item, stack.count)
-	if ok and had_empty and stack.item.quality > 0.0:
-		for entry in player_inventory:
-			var s := entry as InventoryStack
-			if s != null and s.item != null and s.item.item_name == stack.item.item_name:
-				s.item.quality = stack.item.quality
-				break
-	return ok
+	var stars := get_stack_quality_stars(stack)
+	return add_item(stack.item, stack.count, stars)
 
 
-func add_item(item_resource: ItemData, amount: int = 1) -> bool:
+func add_item(item_resource: ItemData, amount: int = 1, quality_stars: int = 1) -> bool:
 	if item_resource == null or amount <= 0:
 		return false
 
+	var normalized_stars := 0 if not item_supports_quality(item_resource) else normalize_quality_stars(quality_stars, MIN_QUALITY_STARS)
 	var remaining := amount
 	var changed := false
 
-	# merge items into stacks
-	for i in range(player_inventory.size()):
-		var stack := player_inventory[i] as InventoryStack
-		if stack != null and stack.item != null and stack.item.item_name == item_resource.item_name:
-			var space := stack.item.max_stack - stack.count
-			if space > 0:
-				var to_add := mini(space, remaining)
-				stack.count += to_add
-				remaining -= to_add
-				changed = true
-				if remaining <= 0:
-					break
+	# merge items into stacks only when item_name AND star rating match
+	if item_resource.max_stack > 1:
+		for i in range(player_inventory.size()):
+			var stack := player_inventory[i] as InventoryStack
+			if stack != null and stack.item != null and stack.item.item_name == item_resource.item_name:
+				if get_stack_quality_stars(stack) != normalized_stars:
+					continue
+				var space := stack.item.max_stack - stack.count
+				if space > 0:
+					var to_add := mini(space, remaining)
+					stack.count += to_add
+					remaining -= to_add
+					changed = true
+					if remaining <= 0:
+						break
 
-	# leftovers into empty slots
+	# leftovers into empty slots with their own star rating
 	while remaining > 0:
 		var empty_index := player_inventory.find(null)
 		if empty_index == -1:
 			break
-		var to_add := mini(item_resource.max_stack, remaining)
+		var stack_cap := maxi(1, item_resource.max_stack)
+		var to_add := mini(stack_cap, remaining)
 		var new_stack := InventoryStack.new()
 		new_stack.item = item_resource
 		new_stack.count = to_add
+		if "quality_stars" in new_stack:
+			new_stack.quality_stars = normalized_stars
 		player_inventory[empty_index] = new_stack
 		remaining -= to_add
 		changed = true
@@ -195,17 +240,21 @@ func add_item(item_resource: ItemData, amount: int = 1) -> bool:
 	return remaining == 0
 
 
-func can_fit_item(item_resource: ItemData, amount: int = 1) -> bool:
+func can_fit_item(item_resource: ItemData, amount: int = 1, quality_stars: int = 1) -> bool:
 	if item_resource == null or amount <= 0:
 		return false
 
+	var normalized_stars := normalize_quality_stars(quality_stars, MIN_QUALITY_STARS)
+	var stack_cap := maxi(1, item_resource.max_stack)
 	var space := 0
+
 	for slot in player_inventory:
 		var stack := slot as InventoryStack
 		if stack == null:
-			space += item_resource.max_stack
+			space += stack_cap
 		elif stack.item != null and stack.item.item_name == item_resource.item_name:
-			space += maxi(0, stack.item.max_stack - stack.count)
+			if stack_cap > 1 and get_stack_quality_stars(stack) == normalized_stars:
+				space += maxi(0, stack.item.max_stack - stack.count)
 		if space >= amount:
 			return true
 	return false
@@ -315,6 +364,8 @@ func _move_stack_into_array(source_array: Array, source_index: int, target_array
 		source_stack = InventoryStack.new()
 		source_stack.item = item_res
 		source_stack.count = 1
+		if "quality_stars" in source_stack:
+			source_stack.quality_stars = MIN_QUALITY_STARS
 		source_array[source_index] = source_stack
 
 	if source_stack.item == null:
@@ -322,10 +373,10 @@ func _move_stack_into_array(source_array: Array, source_index: int, target_array
 
 	var moved_any := false
 
-	# merge into matching stacks
+	# merge into matching stacks (same item_name AND same star rating)
 	for i in range(target_array.size()):
 		var target_stack := target_array[i] as InventoryStack
-		if target_stack != null and target_stack.can_stack_with(source_stack):
+		if target_stack != null and _stacks_match_for_merge(target_stack, source_stack):
 			var space := target_stack.item.max_stack - target_stack.count
 			var transfer := mini(space, source_stack.count)
 			target_stack.count += transfer
@@ -360,6 +411,13 @@ func _is_vessel_item(item: ItemData) -> bool:
 		lower_name = item.resource_path.get_file().get_basename().to_lower()
 	return "bottle" in lower_name or "vial" in lower_name or "flask" in lower_name
 
+func item_supports_quality(item: ItemData) -> bool:
+	if item == null:
+		return false
+	if _is_vessel_item(item):
+		return false
+	return true
+	
 func _take_one_from_slot(source_array: Array, source_index: int, source_type: String) -> InventoryStack:
 	if source_index < 0 or source_index >= source_array.size():
 		return null
@@ -370,6 +428,8 @@ func _take_one_from_slot(source_array: Array, source_index: int, source_type: St
 	var single := InventoryStack.new()
 	single.item = source_stack.item
 	single.count = 1
+	if "quality_stars" in single:
+		single.quality_stars = get_stack_quality_stars(source_stack)
 
 	source_stack.count -= 1
 	if source_stack.count <= 0:
@@ -446,7 +506,7 @@ func _merge_stack_into_array(source_array: Array, source_index: int, target_arra
 	var merged_any := false
 	for i in range(target_array.size()):
 		var target_stack := target_array[i] as InventoryStack
-		if target_stack != null and target_stack.can_stack_with(source_stack):
+		if target_stack != null and _stacks_match_for_merge(target_stack, source_stack):
 			var space := target_stack.item.max_stack - target_stack.count
 			var transfer := mini(space, source_stack.count)
 			target_stack.count += transfer
@@ -475,12 +535,12 @@ func move_to_inventory(_item: Resource, source_type: String, source_index: int) 
 			moved = _move_stack_into_array(brewing_slots, source_index, player_inventory)
 		"result":
 			var res_stack := crafting_result as InventoryStack
-			if res_stack != null and add_item(res_stack.item, res_stack.count):
+			if res_stack != null and add_stack(res_stack):
 				crafting_result = null
 				moved = true
 		"brewing_result":
 			var res_stack := brewing_result as InventoryStack
-			if res_stack != null and add_item(res_stack.item, res_stack.count):
+			if res_stack != null and add_stack(res_stack):
 				brewing_result = null
 				moved = true
 	return moved
@@ -525,7 +585,7 @@ func create_item_by_name(name_id: String) -> ItemData:
 	item.description = data.get("description", "")
 	item.item_type = data.get("type", "")
 
-	var texture_path = "res://assets/items/" +  item.item_type.to_lower() + "/" + item.item_name.to_lower() + ".png"
+	var texture_path = "res://assets/items/" + item.item_type.to_lower() + "/" + item.item_name.to_lower() + ".png"
 	if ResourceLoader.exists(texture_path):
 		item.item_texture = load(texture_path)
 	else:
@@ -535,7 +595,7 @@ func create_item_by_name(name_id: String) -> ItemData:
 
 func resume_game() -> void:
 	pass
-	
+
 # puts all save info into dictionary to save as json
 func save_game() -> void:
 	# saving world tiles (planted plants)
@@ -680,23 +740,21 @@ func register_dropped_world_item(node: Node2D, stack: InventoryStack, drop_id: S
 	var state := _ensure_scene_world_state(key)
 	var items: Array = state["dropped_items"]
 
-	var quality := 0.0
-	if stack != null and stack.item != null and "quality" in stack.item:
-		quality = float(stack.item.quality)
+	var quality_stars := get_stack_quality_stars(stack)
 
 	for entry in items:
 		if entry is Dictionary and entry.get("id", "") == drop_id:
 			entry["x"] = node.global_position.x
 			entry["y"] = node.global_position.y
 			entry["count"] = stack.count
-			entry["quality"] = quality
+			entry["quality_stars"] = quality_stars
 			return
 
 	items.append({
 		"id": drop_id,
 		"name": stack.item.item_name,
 		"count": stack.count,
-		"quality": quality,
+		"quality_stars": quality_stars,
 		"x": node.global_position.x,
 		"y": node.global_position.y
 	})
@@ -744,13 +802,13 @@ func capture_scene_dropped_items(scene: Node = null, scene_key_override: String 
 		if stack == null or stack.item == null:
 			continue
 
-		var quality := float(stack.item.quality) if "quality" in stack.item else 0.0
+		var quality_stars := get_stack_quality_stars(stack)
 		seen_ids[drop_id] = true
 		captured.append({
 			"id": drop_id,
 			"name": stack.item.item_name,
 			"count": stack.count,
-			"quality": quality,
+			"quality_stars": quality_stars,
 			"x": (node as Node2D).global_position.x,
 			"y": (node as Node2D).global_position.y
 		})
@@ -767,6 +825,7 @@ func capture_scene_dropped_items(scene: Node = null, scene_key_override: String 
 				if eid != "" and not collected.has(eid):
 					kept.append(entry)
 		state["dropped_items"] = kept
+
 
 func restore_scene_dropped_items(scene: Node = null, scene_key_override: String = "") -> void:
 	var target := scene if scene != null else get_tree().current_scene
@@ -800,12 +859,13 @@ func restore_scene_dropped_items(scene: Node = null, scene_key_override: String 
 		var item_res := create_any_item_by_name(item_name) as ItemData
 		if item_res == null:
 			continue
-		if "quality" in item_res:
-			item_res.quality = float(entry.get("quality", 0.0))
 
+		var stars := normalize_quality_stars(entry.get("quality_stars", entry.get("quality", MIN_QUALITY_STARS)), MIN_QUALITY_STARS)
 		var stack := InventoryStack.new()
 		stack.item = item_res
 		stack.count = int(entry.get("count", 1))
+		if "quality_stars" in stack:
+			stack.quality_stars = stars
 
 		var dropped := WORLD_ITEM_SCENE.instantiate() as Node2D
 		dropped.add_to_group("dropped_item")
@@ -844,7 +904,7 @@ func _deferred_ui_refresh(should_reposition_player: bool = false) -> void:
 	is_loading_save = false
 
 
-# turns [InventoryStack, null] into [{"name": "acorn", "count": 3}, null]
+# turns [InventoryStack, null] into [{"name": "acorn", "count": 3, "quality_stars": 4}, null]
 func _inventory_to_paths(inventory_array: Array) -> Array:
 	var saved_array: Array = []
 	for slot in inventory_array:
@@ -852,14 +912,15 @@ func _inventory_to_paths(inventory_array: Array) -> Array:
 		if stack != null and stack.item != null and stack.item.item_name != "":
 			saved_array.append({
 				"name": stack.item.item_name,
-				"count": stack.count
+				"count": stack.count,
+				"quality_stars": get_stack_quality_stars(stack)
 			})
 		else:
 			saved_array.append(null)
 	return saved_array
 
 
-# turns [{"name": "acorn", "count": 3}, null] back into InventoryStack entries
+# turns [{"name": "acorn", "count": 3, "quality_stars": 4}, null] back into InventoryStack entries
 func _paths_to_inventory(saved_array: Array, fixed_size: int) -> Array:
 	var new_inventory: Array = []
 	new_inventory.resize(fixed_size)
@@ -875,6 +936,11 @@ func _paths_to_inventory(saved_array: Array, fixed_size: int) -> Array:
 				var stack := InventoryStack.new()
 				stack.item = item_res
 				stack.count = count
+				if "quality_stars" in stack:
+					stack.quality_stars = normalize_quality_stars(
+						entry.get("quality_stars", entry.get("quality", MIN_QUALITY_STARS)),
+						MIN_QUALITY_STARS
+					)
 				new_inventory[i] = stack
 		elif entry is String and entry != "":
 			var item_res := create_any_item_by_name(entry) as ItemData
@@ -882,6 +948,8 @@ func _paths_to_inventory(saved_array: Array, fixed_size: int) -> Array:
 				var stack := InventoryStack.new()
 				stack.item = item_res
 				stack.count = 1
+				if "quality_stars" in stack:
+					stack.quality_stars = MIN_QUALITY_STARS
 				new_inventory[i] = stack
 
 	return new_inventory

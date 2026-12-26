@@ -9,6 +9,7 @@ var is_dragging := false
 var is_hovered_with_drag := false
 @export var item: ItemData
 @export var tooltip: PanelContainer
+var current_stack: InventoryStack = null
 
 
 func _ready() -> void:
@@ -25,7 +26,21 @@ func _on_mouse_entered() -> void:
 	if is_dragging:
 		return
 	if item != null and tooltip != null:
-		tooltip.show_for_item(item)
+		var stars := Globals.get_stack_quality_stars(current_stack) if Globals.has_method("get_stack_quality_stars") else 1
+		if tooltip.has_method("show_for_stack") and current_stack != null:
+			tooltip.call("show_for_stack", current_stack)
+		elif tooltip.has_method("show_for_item"):
+			# Supports both show_for_item(item, stars) and legacy show_for_item(item)
+			var method_list := tooltip.get_method_list()
+			var arg_count := 1
+			for m in method_list:
+				if m.get("name", "") == "show_for_item":
+					arg_count = (m.get("args", []) as Array).size()
+					break
+			if arg_count >= 2:
+				tooltip.call("show_for_item", item, stars)
+			else:
+				tooltip.call("show_for_item", item)
 
 func _on_mouse_exited() -> void:
 	if tooltip != null:
@@ -45,6 +60,8 @@ func _extract_stack(data: Variant) -> InventoryStack:
 		var stack := InventoryStack.new()
 		stack.item = item_res
 		stack.count = 1
+		if "quality_stars" in stack and "quality" in item_res:
+			stack.quality_stars = clampi(int(round(item_res.quality)), 0, 5)
 		return stack
 	return null
 
@@ -158,6 +175,8 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 			var single := InventoryStack.new()
 			single.item = origin_stack.item
 			single.count = 1
+			if "quality_stars" in single and "quality_stars" in origin_stack:
+				single.quality_stars = origin_stack.quality_stars
 			target_array[slot_index] = single
 			origin_stack.count -= 1
 			_hide_hover_visuals()
@@ -237,7 +256,7 @@ func _hide_hover_visuals() -> void:
 
 
 func display_item(data: Variant) -> void:
-	var stack := data as InventoryStack
+	current_stack = data as InventoryStack
 	var item_res := _extract_item(data)
 	item = item_res
 
@@ -250,10 +269,11 @@ func display_item(data: Variant) -> void:
 		icon.show()
 		if count_label:
 			var hide_count := container_type == "crafting" or container_type == "brewing"
-			var amt := stack.count if stack != null else 1
+			var amt := current_stack.count if current_stack != null else 1
 			count_label.text = str(amt) if (amt > 1 and not hide_count) else ""
 			count_label.visible = amt > 1 and not hide_count
 	else:
+		current_stack = null
 		icon.texture = null
 		icon.hide()
 		if count_label:
@@ -270,26 +290,26 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func handle_shift_click() -> void:
-	var item = get_item_in_this_slot()
-	if item == null:
+	var entry := get_item_in_this_slot()
+	if entry == null:
 		return
 
 	match container_type:
 		"inventory", "hotbar", "brewing_inv":
 			if Globals.get(&"brewing_open"):
-				if Globals.move_to_brewing(item, slot_index, container_type):
+				if Globals.move_to_brewing(entry, slot_index, container_type):
 					print("moved to brewing station")
 			elif Globals.get(&"crafting_open"):
-				if Globals.move_to_crafting(item, slot_index, container_type):
+				if Globals.move_to_crafting(entry, slot_index, container_type):
 					print("moved to crafting station")
 			elif container_type != "hotbar":
-				Globals.move_to_hotbar(item, slot_index, container_type)
+				Globals.move_to_hotbar(entry, slot_index, container_type)
 			else:
-				if Globals.move_to_inventory(item, container_type, slot_index):
+				if Globals.move_to_inventory(entry, container_type, slot_index):
 					print("moved to inventory")
 
 		"crafting", "brewing", "result", "brewing_result":
-			if Globals.move_to_inventory(item, container_type, slot_index):
+			if Globals.move_to_inventory(entry, container_type, slot_index):
 				print("moved to inventory")
 
 	_update_all_systems()

@@ -533,8 +533,9 @@ func try_harvest() -> void:
 	sync_harvest_indicator()
 
 func harvest_tile(cell_coords: Vector2i, crop_info: Dictionary, target_layer: TileMapLayer) -> void:
-	var item_name = crop_info["item_name"]
+	var item_name: String = crop_info["item_name"]
 	var target_item: ItemData = null
+
 	for key in ItemDatabase.items.keys():
 		if key.to_lower() == item_name.to_lower().strip_edges():
 			target_item = ItemDatabase.items[key]
@@ -544,22 +545,25 @@ func harvest_tile(cell_coords: Vector2i, crop_info: Dictionary, target_layer: Ti
 		push_error("error: '" + item_name + "' was not found in ItemDatabase!")
 		return
 
-	if not Globals.has_empty_inventory_slot():
-		print('inventory full!')
+	var harvest_amount: int = int(crop_info["harvest_amount"])
+	var stars := roll_harvest_quality_stars()
+
+	if not Globals.can_fit_item(target_item, harvest_amount, stars):
+		print("inventory full!")
 		return
 
 	# revert to harvested empty
 	target_layer.set_cell(cell_coords, crop_info["source_id"], crop_info["empty_coords"])
 
-	for i in range(crop_info["harvest_amount"]):
-		Globals.add_item(target_item)
+	for i in range(harvest_amount):
+		Globals.add_item(target_item, 1, stars)
 
 	# growth cycle
 	regrow_timers[cell_coords] = {
 		"time": STAGE_GROWTH_TIME,
 		"stage": 2,
 		"middle_coords": crop_info["middle_coords"],
-		"empty_coords": crop_info['empty_coords'],
+		"empty_coords": crop_info["empty_coords"],
 		"full_coords": crop_info["full_coords"],
 		"source_id": crop_info["source_id"],
 		"layer": target_layer
@@ -593,3 +597,18 @@ func get_crop_data_by_seed(seed_name: String) -> Variant:
 		if CROP_DATABASE[crop_pos]["seed_name"] == seed_name:
 			return CROP_DATABASE[crop_pos]
 	return null
+
+
+func roll_harvest_quality_stars() -> int:
+	var farming_lvl: int = int(Globals.playerSkills.get("FARMING", 0))
+	var roll := randf()
+
+	# Simple 1–3 star curve that improves slightly with FARMING skill
+	var three_star_chance := clampf(0.08 + farming_lvl * 0.015, 0.08, 0.35)
+	var two_star_chance := clampf(0.27 + farming_lvl * 0.02, 0.27, 0.50)
+
+	if roll < three_star_chance:
+		return 3
+	if roll < three_star_chance + two_star_chance:
+		return 2
+	return 1
