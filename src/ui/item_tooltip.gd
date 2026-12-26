@@ -54,7 +54,7 @@ func show_for_item(item: ItemData, quality_stars: int = -1) -> void:
 
 	var attr_text := ""
 	if stars > 0:
-		attr_text = "Quality: " + "★".repeat(stars) + "☆".repeat(MAX_STARS - stars)
+		attr_text = "★".repeat(stars) + "☆".repeat(MAX_STARS - stars)
 	attributes_label.text = attr_text
 	attributes_label.visible = attr_text != ""
 

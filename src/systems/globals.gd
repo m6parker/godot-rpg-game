@@ -410,11 +410,20 @@ func _is_vessel_item(item: ItemData) -> bool:
 	if lower_name == "" and item.resource_path != "":
 		lower_name = item.resource_path.get_file().get_basename().to_lower()
 	return "bottle" in lower_name or "vial" in lower_name or "flask" in lower_name
+	
+func _is_seed_item(item: ItemData) -> bool:
+	if item == null:
+		return false
+	var lower_name := item.item_name.to_lower()
+	if lower_name == "" and item.resource_path != "":
+		lower_name = item.resource_path.get_file().get_basename().to_lower()
+	return "seed" in lower_name
+	
 
 func item_supports_quality(item: ItemData) -> bool:
 	if item == null:
 		return false
-	if _is_vessel_item(item):
+	if _is_vessel_item(item) || _is_seed_item(item):
 		return false
 	return true
 	
