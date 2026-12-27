@@ -3,6 +3,12 @@
 		"name": "hoe",
 		"price": 10,
 		"description": "can till soil for seeds",
-		"type": "farming"
+		"type": "tools"
+	},
+	{
+		"name": "axe",
+		"price": 10,
+		"description": "can cut trees",
+		"type": "tools"
 	}
 ]

@@ -1332,7 +1332,11 @@ item_key_name = "chicken"
 z_index = 1
 
 [node name="WorldTool" parent="Tools" unique_id=75857767 instance=ExtResource("21_7of43")]
-position = Vector2(-455, -180)
+position = Vector2(-458, -200)
+
+[node name="WorldTool2" parent="Tools" unique_id=512026355 instance=ExtResource("21_7of43")]
+position = Vector2(-461, -225)
+item_key_name = "axe"
 
 [node name="worldMap" type="Node2D" parent="." unique_id=1816722267]
 y_sort_enabled = true

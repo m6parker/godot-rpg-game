@@ -3,6 +3,16 @@ extends RefCounted
 
 var _g: Node
 
+const TOOL_NAME_HINTS: Array[String] = [
+	"hoe",
+	"watering_can",
+	"axe",
+	"pickaxe",
+	"scythe",
+	"fishing_rod",
+	"rod"
+]
+
 func _init(globals_node: Node) -> void:
 	_g = globals_node
 
@@ -13,10 +23,26 @@ func is_vessel_item(item: ItemData) -> bool:
 func is_seed_item(item: ItemData) -> bool:
 	return "seed" in _item_slug(item)
 
+func is_tool_item(item: ItemData) -> bool:
+	if item == null:
+		return false
+	if "item_type" in item:
+		var raw_type: Variant = item.get("item_type")
+		if raw_type is String and str(raw_type).to_lower().strip_edges() == "tool":
+			return true
+		if raw_type is int and int(raw_type) != 0:
+			# Only match if your project defines a Tool enum value; adjust if needed.
+			pass
+	var slug := _item_slug(item)
+	for hint in TOOL_NAME_HINTS:
+		if slug == hint or slug.ends_with("_" + hint) or slug.begins_with(hint + "_"):
+			return true
+	return false
+
 func item_supports_quality(item: ItemData) -> bool:
 	if item == null:
 		return false
-	return not is_vessel_item(item) and not is_seed_item(item)
+	return not is_vessel_item(item) and not is_seed_item(item) and not is_tool_item(item)
 
 func normalize_quality_stars(raw_quality: Variant, default_stars: int = 1) -> int:
 	var max_stars: int = _g.MAX_QUALITY_STARS
@@ -238,12 +264,12 @@ func save_array_to_inventory(saved_array: Array, fixed_size: int) -> Array:
 		var entry = saved_array[i]
 		var item_name := ""
 		var count := 1
-		var raw_stars: Variant = _g.MIN_QUALITY_STARS
+		var raw_stars: Variant = 0
 
 		if entry is Dictionary:
 			item_name = str(entry.get("name", ""))
 			count = int(entry.get("count", 1))
-			raw_stars = entry.get("quality_stars", entry.get("quality", _g.MIN_QUALITY_STARS))
+			raw_stars = entry.get("quality_stars", entry.get("quality", 0))
 		elif entry is String and entry != "":
 			item_name = entry
 
