@@ -199,6 +199,8 @@ func _apply_extra_state(state: Dictionary) -> void:
 
 
 func _dispatch_equipped_action(equipped_name: String) -> bool:
+	var target_pos := get_global_mouse_position()
+	_play_item_swing(target_pos)
 	if equipped_name == "hoe":
 		try_till()
 		return true

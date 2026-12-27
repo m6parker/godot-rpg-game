@@ -20,7 +20,7 @@ const ITEMS_JSON_PATH := "res://data/items.json"
 const TOOLS_JSON_PATH := "res://data/tools.json"
 const WORLD_ITEM_SCENE: PackedScene = preload("res://src/entities/items/item.tscn")
 
-@export var day_duration: float = 120.0 # seconds per day
+@export var day_duration: float = 240.0 # seconds per day
 var time: float = 0.5
 var is_night: bool = false
 var game_paused: bool = true

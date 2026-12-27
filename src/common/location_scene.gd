@@ -6,7 +6,7 @@ class_name LocationScene
 @export var chicken_scene: PackedScene
 @export var animal_scene: PackedScene # single generic animal.tscn (e.g. copy sheep.tscn)
 
-# tree chopping stuff (no regrowth)
+# tree chopping stuff
 const TREE_MAX_HP := 3
 const TREE_WOOD_ITEM_ID := "wood"
 const TREE_WOOD_DROP_MIN := 3
@@ -14,11 +14,14 @@ const TREE_WOOD_DROP_MAX := 6
 const TREE_SKILL_NAME := "FORAGING"
 var tree_hp: Dictionary = {}
 
+# item swing animation
+const SWING_DURATION := 0.22
+const SWING_DISTANCE := 18.0
+
 var animal_scenes: Dictionary = {} # runtime registry: normalized_id -> PackedScene
 
 const TILE_SIZE_PX := 32.0
 var harvest_highlight: Sprite2D = null
-var _harvest_pulse_time: float = 0.0
 
 var _has_saved_on_exit: bool = false
 var _is_saving_state: bool = false
@@ -45,6 +48,8 @@ func _process(delta: float) -> void:
 		call("update_preview")
 
 func _dispatch_equipped_action(equipped_name: String) -> bool:
+	var target_pos := get_global_mouse_position()
+	_play_item_swing(target_pos)
 	if equipped_name == "hoe" and has_method("try_till"):
 		call("try_till")
 		return true
@@ -66,6 +71,34 @@ func _dispatch_equipped_action(equipped_name: String) -> bool:
 			call("try_plant", seed_crop)
 			return true
 	return false
+
+
+func _get_equipped_item_texture() -> Texture2D:
+	var item := Globals.get_equipped_item()
+	if item == null:
+		return null
+	for prop in ["item_texture", "icon", "texture", "sprite", "item_icon", "atlas_texture"]:
+		if prop in item:
+			var val: Variant = item.get(prop)
+			if val is Texture2D:
+				return val as Texture2D
+	push_warning("LocationScene: no Texture2D property found on equipped item '%s'" % str(item))
+	return null
+
+
+func _play_item_swing(target_world_pos: Vector2) -> void:
+	var player_node := _get_player_node()
+	if player_node == null:
+		return
+
+	var dir := target_world_pos - player_node.global_position
+	if dir.length_squared() < 0.0001:
+		dir = Vector2.RIGHT
+	else:
+		dir = dir.normalized()
+
+	if player_node.has_method("play_tool_swing"):
+		player_node.call("play_tool_swing", dir)
 
 func _get_trees_tile_map_layer() -> TileMapLayer:
 	if "trees_tile_map_layer" in self and self.trees_tile_map_layer is TileMapLayer:
@@ -128,7 +161,6 @@ func _fell_tree(trees_layer: TileMapLayer, cell: Vector2i) -> void:
 			print("inventory full!")
 			return
 
-	trees_layer.erase_cell(cell)
 	trees_layer.erase_cell(cell)
 	if has_method("on_tree_chopped"):
 		call("on_tree_chopped", cell)

@@ -61,18 +61,31 @@ func _update_hand_facing(delta: float) -> void:
 		_walk_swing_time = 0.0
 		hand_anchor.rotation = lerpf(hand_anchor.rotation, 0.0, clampf(delta * 15.0, 0.0, 1.0))
 
-func play_tool_swing() -> void:
-	if hand_anchor == null or held_tool_sprite == null or not held_tool_sprite.visible:
+func play_tool_swing(face_dir: Vector2 = Vector2.ZERO) -> void:
+	if hand_anchor == null or held_tool_sprite == null:
+		return
+
+	if abs(face_dir.x) > 0.01:
+		_facing_left = face_dir.x < 0.0
+		if animated_sprite != null:
+			animated_sprite.flip_h = _facing_left
+		hand_anchor.scale.x = 1.0 if _facing_left else -1.0
+
+	if not held_tool_sprite.visible or held_tool_sprite.texture == null:
 		return
 
 	if _swing_tween != null and _swing_tween.is_running():
 		_swing_tween.kill()
 
+	held_tool_sprite.scale = Vector2(0.5, 0.5)
+	held_tool_sprite.flip_h = false
+	held_tool_sprite.offset = Vector2.ZERO
+	held_tool_sprite.position = -tool_grip_offset
+
 	hand_anchor.rotation = deg_to_rad(-35.0)
 	_swing_tween = create_tween()
 	_swing_tween.tween_property(hand_anchor, "rotation", deg_to_rad(45.0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_swing_tween.tween_property(hand_anchor, "rotation", 0.0, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-
 func _get_equipped_item_data() -> ItemData:
 	var equipped: Variant = Globals.get_equipped_item()
 	if equipped is InventoryStack:
