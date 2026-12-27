@@ -24,7 +24,7 @@ func _ready() -> void:
 		if runtime_data:
 			$Sprite2D.texture = runtime_data.item_texture
 		else:
-			print("worldItem '" + item_key_name + "' failed to pull from ItemDatabase!")
+			print("worldItem '" + item_key_name + "' failed to pull from data_db!")
 
 
 func setup_from_stack(stack: InventoryStack, delay_pickup: float = 0.5, custom_drop_id: String = "") -> void:
@@ -71,10 +71,7 @@ func collect() -> void:
 
 
 func _fetch_item_from_database() -> void:
-	for key in ItemDatabase.items.keys():
-		if key.to_lower() == item_key_name.to_lower().strip_edges():
-			runtime_data = ItemDatabase.items[key]
-			break
+	runtime_data = DataDB.get_any_item(item_key_name)
 
 
 func _update_sprite_preview() -> void:

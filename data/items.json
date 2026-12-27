@@ -126,6 +126,12 @@
 		"type": "animals"
 	},
 	{
+		"name": "suffolk_sheep",
+		"price": 2,
+		"description": "big and fluffy",
+		"type": "animals"
+	},
+	{
 		"name": "chicken",
 		"price": 2,
 		"description": "full of eggs",

@@ -21,6 +21,7 @@ DialogueManager="*uid://cb8hwasd6wx6b"
 RecipeManager="*uid://ky4ta4ouoba4"
 ItemDatabase="*uid://d0l48ubl5reu7"
 ToolDatabase="*uid://6ffyo0p15u1w"
+DataDB="*uid://cbyych6es2tpd"
 
 [display]
 

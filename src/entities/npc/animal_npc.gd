@@ -1,9 +1,7 @@
 extends NPC
 class_name AnimalNPC
 
-enum AnimalType { SHEEP, COW, GOAT, CHICKEN, CUSTOM }
-
-@export var animal_type: AnimalType = AnimalType.SHEEP
+@export var animal_id: String = "sheep"
 @export var reaction_text: String = ""
 @export var reaction_anim: String = ""
 @export var reaction_duration: float = 0.8
@@ -15,72 +13,53 @@ var _is_reacting: bool = false
 
 func _ready() -> void:
 	can_wander = true
-	if movement_speed > 35.0:
-		movement_speed = 28.0
-	if wander_radius > 80.0:
-		wander_radius = 60.0
-	_apply_animal_defaults()
+	apply_animal_data(animal_id)
 	super._ready()
 
 
-func _apply_animal_defaults() -> void:
-	match animal_type:
-		AnimalType.SHEEP:
-			if reaction_text == "":
-				reaction_text = "Baa!"
-			if reaction_anim == "":
-				reaction_anim = "bleat"
-			if produce_item_name == "":
-				produce_item_name = "Wool"
-		AnimalType.COW:
-			if reaction_text == "":
-				reaction_text = "Moo!"
-			if reaction_anim == "":
-				reaction_anim = "moo"
-			if produce_item_name == "":
-				produce_item_name = "Milk"
-		AnimalType.GOAT:
-			if reaction_text == "":
-				reaction_text = "Meh!"
-			if reaction_anim == "":
-				reaction_anim = "bleat"
-			if produce_item_name == "":
-				produce_item_name = "Milk"
-		AnimalType.CHICKEN:
-			movement_speed = 36.0
-			wander_radius = 45.0
-			if reaction_text == "":
-				reaction_text = "Cluck!"
-			if reaction_anim == "":
-				reaction_anim = "peck"
-			if produce_item_name == "":
-				produce_item_name = "Egg"
-		AnimalType.CUSTOM:
-			if reaction_text == "":
-				reaction_text = "..."
-			if reaction_anim == "":
-				reaction_anim = "idle"
+func apply_animal_data(id: String) -> void:
+	var key := DataDB.norm(id)
+	if key == "":
+		return
+	animal_id = key
+	if not DataDB.animals.has(key):
+		push_warning("AnimalNPC: unknown animal_id '" + key + "' in DataDB.animals")
+		return
+
+	var data: Dictionary = DataDB.animals[key]
+	movement_speed = float(data.get("movement_speed", movement_speed))
+	wander_radius = float(data.get("wander_radius", wander_radius))
+	reaction_text = str(data.get("reaction_text", "..."))
+	reaction_anim = str(data.get("reaction_anim", "idle"))
+	reaction_duration = float(data.get("reaction_duration", reaction_duration))
+	produce_item_name = str(data.get("produce_item_id", data.get("produce_item_name", "")))
+	can_be_petted = bool(data.get("can_be_petted", true))
+
+	var sprite := get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if sprite != null:
+		var frames := DataDB.build_sprite_frames(data)
+		if frames != null:
+			sprite.sprite_frames = frames
+			sprite.play("idle")
 
 
 func export_save_data() -> Dictionary:
 	return {
-		"animal_type": int(animal_type),
+		"animal_id": animal_id,
 		"produce_item_name": produce_item_name,
 	}
 
 
 func apply_save_data(data: Dictionary) -> void:
-	if data.has("animal_type"):
-		animal_type = int(data["animal_type"]) as AnimalType
+	if data.has("animal_id"):
+		animal_id = str(data["animal_id"])
 	if data.has("produce_item_name") and str(data["produce_item_name"]) != "":
 		produce_item_name = str(data["produce_item_name"])
-	_apply_animal_defaults()
+	apply_animal_data(animal_id)
 
 
 func _can_wander() -> bool:
-	if not super._can_wander():
-		return false
-	return not _is_reacting
+	return super._can_wander() and not _is_reacting
 
 
 func _interact() -> void:
@@ -101,6 +80,8 @@ func _interact() -> void:
 		print(reaction_text)
 
 	await get_tree().create_timer(reaction_duration).timeout
+	if not is_inside_tree():
+		return
 	_is_reacting = false
 
 

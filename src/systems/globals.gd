@@ -222,22 +222,6 @@ func _load_item_database(path: String, database: Dictionary) -> void:
 		print("parse error in database: ", path)
 
 
-func create_item_by_name(name_id: String) -> ItemData:
-	var res := create_any_item_by_name(name_id) as ItemData
-	if res == null and name_id != "":
-		print("no item '" + name_id + "' inside items.json!")
-	return res
-
-
-func create_any_item_by_name(name_id: String) -> Resource:
-	if name_id == "":
-		return null
-	if item_database.has(name_id):
-		return _build_item_resource(item_database[name_id], "res://assets/items/%s/%s.png")
-	if tool_database.has(name_id):
-		return _build_item_resource(tool_database[name_id], "res://assets/tools/%s.png")
-	return null
-
 
 func _build_item_resource(data: Dictionary, path_pattern: String) -> ItemData:
 	var item := ItemData.new()
@@ -253,6 +237,15 @@ func _build_item_resource(data: Dictionary, path_pattern: String) -> ItemData:
 		item.item_texture = load(texture_path)
 	return item
 
+func create_item_by_name(name_id: String) -> ItemData:
+	var res := DataDB.get_any_item(name_id)
+	if res == null and name_id != "":
+		push_warning("Globals: no item/tool '" + name_id + "' found in DataDB!")
+	return res
+
+
+func create_any_item_by_name(name_id: String) -> Resource:
+	return DataDB.get_any_item(name_id)
 
 # ------------------ save / load & world drops ------------------
 

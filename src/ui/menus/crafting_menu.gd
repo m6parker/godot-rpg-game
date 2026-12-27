@@ -35,16 +35,7 @@ func _extract_item(entry: Variant) -> ItemData:
 
 
 func _find_item_in_database(result_name: String) -> ItemData:
-	if ItemDatabase.items.has(result_name):
-		return ItemDatabase.items[result_name] as ItemData
-
-	var target := result_name.to_lower().strip_edges()
-	for key in ItemDatabase.items.keys():
-		var clean_key := str(key).to_lower().strip_edges()
-		var underscore_key := clean_key.replace(" ", "_")
-		if clean_key == target or underscore_key == target:
-			return ItemDatabase.items.get(key) as ItemData
-	return null
+	return DataDB.get_any_item(result_name)
 
 
 func check_recipe() -> ItemData:
@@ -65,7 +56,7 @@ func check_recipe() -> ItemData:
 		var found_item := _find_item_in_database(result_name)
 		if found_item != null:
 			return found_item
-		print("recipe found, but result item '" + result_name + "' doesnt exist in ItemDatabase!")
+		print("recipe found, but result item '" + result_name + "' doesnt exist in data_db!")
 
 	return null
 

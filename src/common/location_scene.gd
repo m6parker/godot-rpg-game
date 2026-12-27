@@ -4,15 +4,13 @@ class_name LocationScene
 @export var location_key: String = "World"
 @export var sheep_scene: PackedScene
 @export var chicken_scene: PackedScene
-@export var animal_scenes: Dictionary = {} # e.g. {"sheep": preload("res://.../sheep.tscn")}
+@export var animal_scene: PackedScene # single generic animal.tscn (e.g. copy sheep.tscn)
+
+var animal_scenes: Dictionary = {} # runtime registry: normalized_id -> PackedScene
+
 const TILE_SIZE_PX := 32.0
 var harvest_highlight: Sprite2D = null
 var _harvest_pulse_time: float = 0.0
-
-const ITEM_TO_ANIMAL: Dictionary = {
-	"sheep": "sheep",
-	"chicken": "chicken",
-}
 
 var _has_saved_on_exit: bool = false
 var _is_saving_state: bool = false
@@ -23,7 +21,7 @@ func _ready() -> void:
 	_apply_transition_spawn()
 	load_location_state()
 	_setup_harvest_highlight()
-	
+
 func _exit_tree() -> void:
 	if Globals.is_loading_save or _has_saved_on_exit:
 		return
@@ -55,35 +53,34 @@ func _apply_extra_state(_state: Dictionary) -> void:
 	pass
 
 func resolve_animal_type_for_item(item_name: String) -> String:
-	var key := item_name.strip_edges().to_lower()
-	if key == "":
-		return ""
-	if ITEM_TO_ANIMAL.has(key):
-		return str(ITEM_TO_ANIMAL[key]).to_lower()
-	if _get_animal_scene(key) != null:
-		return key
-	return ""
+	return DataDB.resolve_animal_id_for_item(item_name)
 
 func register_animal_scene(animal_type: String, scene: PackedScene) -> void:
-	var key := animal_type.strip_edges().to_lower()
+	var key := DataDB.norm(animal_type)
 	if key != "" and scene != null:
 		animal_scenes[key] = scene
 
-func _get_animal_scene(animal_type: String) -> PackedScene:
-	var key := animal_type.strip_edges().to_lower()
+func _get_animal_scene(animal_id: String) -> PackedScene:
+	var key := DataDB.norm(animal_id)
+	if DataDB.animals.has(key):
+		var custom_path := str(DataDB.animals[key].get("scene", ""))
+		if custom_path != "" and ResourceLoader.exists(custom_path):
+			return load(custom_path) as PackedScene
 	if animal_scenes.has(key) and animal_scenes[key] is PackedScene:
 		return animal_scenes[key]
-	if key == "sheep":
+	if animal_scene != null:
+		return animal_scene
+	if key == "sheep" or key.ends_with("_sheep"):
 		return sheep_scene
-	if key == "chicken":
+	if key == "chicken" or key.ends_with("_chicken"):
 		return chicken_scene
 	return null
 
 func spawn_animal_at(animal_type: String, spawn_pos: Vector2, z_override: int = -999999, extra_data: Dictionary = {}) -> Node2D:
-	var normalized_type := animal_type.strip_edges().to_lower()
-	var scene := _get_animal_scene(normalized_type)
+	var normalized_id := DataDB.norm(animal_type)
+	var scene := _get_animal_scene(normalized_id)
 	if scene == null:
-		push_warning("LocationScene: no scene mapped for animal_type '" + normalized_type + "' in " + location_key)
+		push_warning("LocationScene: no scene mapped for animal '" + normalized_id + "' in " + location_key)
 		return null
 
 	var npc_parent := get_node_or_null("NPCs")
@@ -95,7 +92,10 @@ func spawn_animal_at(animal_type: String, spawn_pos: Vector2, z_override: int = 
 		return null
 
 	animal.add_to_group("spawned_animal")
-	animal.set_meta("animal_type", normalized_type)
+	animal.set_meta("animal_type", normalized_id)
+	if "animal_id" in animal:
+		animal.set("animal_id", normalized_id) # set BEFORE add_child so _ready() loads JSON immediately
+
 	npc_parent.add_child(animal)
 	animal.global_position = spawn_pos
 
@@ -201,7 +201,7 @@ func load_location_state() -> void:
 func save_world_state() -> void:
 	var is_explicit_save := is_inside_tree() and not _has_saved_on_exit
 	save_location_state(is_explicit_save)
-	
+
 func _setup_harvest_highlight() -> void:
 	harvest_highlight = Sprite2D.new()
 	harvest_highlight.name = "HarvestHighlight"
@@ -210,7 +210,7 @@ func _setup_harvest_highlight() -> void:
 	harvest_highlight.z_index = 1
 
 	var size := int(TILE_SIZE_PX)
-	var border_px := 1 
+	var border_px := 1
 	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	var border_color := Color(0.0, 0.922, 0.306, 0.518)
 

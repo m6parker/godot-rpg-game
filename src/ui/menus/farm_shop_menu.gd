@@ -16,9 +16,8 @@ func load_shop_items() -> void:
 		child.queue_free()
 		
 	# only put farm items in farm shop
-	var farm_items: Dictionary = ItemDatabase.get_items_in_category("farming")
-	for item_name in farm_items:
-		var item_data = ItemDatabase.items[item_name]
+	var farm_items: Dictionary = DataDB.get_items_in_category("farming")
+	for item_data in farm_items.values():
 		create_item_element(item_data)
 		
 

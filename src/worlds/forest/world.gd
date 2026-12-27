@@ -20,76 +20,15 @@ extends LocationScene
 @onready var crop_interactable: InteractableComponent = get_node_or_null("CropInteractable")
 
 # tileset ids
-const BUSHES_TILESET_SOURCE_ID := 6
-const CROPS_TILESET_SOURCE_ID := 7
 const SOIL_TILESET_SOURCE_ID := 9
 const SOIL_ATLAS_COORDS := Vector2i(0, 4)
 const MAX_TOOL_REACH_PIXELS := 96.0 # 32x32 tile size
 
 # growth stuff
-const STAGE_GROWTH_TIME := 5.0 # seconds per stage
+const STAGE_GROWTH_TIME := 5.0 # default seconds per stage
 var regrow_timers: Dictionary = {}
 var can_interact: bool = false
 var _harvest_target: Dictionary = {}
-
-# coords of plants
-const CROP_DATABASE: Dictionary = {
-	Vector2i(4, 0): {
-		"crop_id": "wild_berries",
-		"seed_name": "wild_berries_seeds",
-		"item_name": "wild_berries",
-		"source_id": BUSHES_TILESET_SOURCE_ID,
-		"harvest_amount": 1,
-		"empty_coords": Vector2i(4, 2),
-		"seedling": Vector2i(0, 1),
-		"middle_coords": Vector2i(4, 1),
-		"full_coords": Vector2i(4, 0)
-	},
-	Vector2i(2, 0): {
-		"crop_id": "blueberries",
-		"seed_name": "blueberries_seeds",
-		"item_name": "blueberries",
-		"source_id": CROPS_TILESET_SOURCE_ID,
-		"harvest_amount": 3,
-		"empty_coords": Vector2i(3, 0),
-		"seedling": Vector2i(0, 1),
-		"middle_coords": Vector2i(1, 1),
-		"full_coords": Vector2i(2, 0)
-	},
-	Vector2i(2, 1): {
-		"crop_id": "chilli_pepper",
-		"seed_name": "chilli_pepper_seeds",
-		"item_name": "chilli_pepper",
-		"source_id": CROPS_TILESET_SOURCE_ID,
-		"harvest_amount": 1,
-		"empty_coords": Vector2i(3, 1),
-		"seedling": Vector2i(0, 1),
-		"middle_coords": Vector2i(1, 1),
-		"full_coords": Vector2i(2, 1)
-	},
-	Vector2i(2, 2): {
-		"crop_id": "strawberry",
-		"seed_name": "strawberry_seeds",
-		"item_name": "strawberry",
-		"source_id": CROPS_TILESET_SOURCE_ID,
-		"harvest_amount": 1,
-		"empty_coords": Vector2i(3, 2),
-		"seedling": Vector2i(0, 1),
-		"middle_coords": Vector2i(1, 1),
-		"full_coords": Vector2i(2, 2)
-	},
-	Vector2i(2, 3): {
-		"crop_id": "carrot",
-		"seed_name": "carrot_seeds",
-		"item_name": "carrot",
-		"source_id": CROPS_TILESET_SOURCE_ID,
-		"harvest_amount": 1,
-		"empty_coords": Vector2i(3, 3),
-		"seedling": Vector2i(0, 0),
-		"middle_coords": Vector2i(1, 0),
-		"full_coords": Vector2i(2, 3)
-	}
-}
 
 
 func _ready() -> void:
@@ -127,18 +66,16 @@ func _get_equipped_name() -> String:
 
 
 func find_crop_in_database(coords: Vector2i, source_id: int) -> Variant:
-	if coords == Vector2i(-1, -1):
-		return null
-	for crop_pos in CROP_DATABASE:
-		var crop_info: Dictionary = CROP_DATABASE[crop_pos]
-		if int(crop_info["source_id"]) == source_id and coords in [
-			crop_info["full_coords"],
-			crop_info["middle_coords"],
-			crop_info["empty_coords"],
-			crop_info["seedling"]
-		]:
-			return crop_info
-	return null
+	return DataDB.get_crop_by_tile(coords, source_id)
+
+
+func get_seedling_coords_fallback(full_coords: Vector2i) -> Vector2i:
+	var crop = DataDB.get_crop_by_full_coords(full_coords)
+	return crop["seedling"] if crop != null else Vector2i(0, 0)
+
+
+func get_crop_data_by_seed(seed_name: String) -> Variant:
+	return DataDB.get_crop_by_seed(seed_name)
 
 
 func _collect_layer_states(layer: TileMapLayer, layer_name: String, saved_cells: Dictionary) -> void:
@@ -239,13 +176,6 @@ func _apply_extra_state(state: Dictionary) -> void:
 			target_layer.set_cell(cell, source_id, Vector2i(data[key][0], data[key][1]))
 
 
-func get_seedling_coords_fallback(full_coords: Vector2i) -> Vector2i:
-	for crop_pos in CROP_DATABASE:
-		if CROP_DATABASE[crop_pos]["full_coords"] == full_coords:
-			return CROP_DATABASE[crop_pos]["seedling"]
-	return Vector2i(0, 0)
-
-
 func _dispatch_equipped_action(equipped_name: String) -> bool:
 	if equipped_name == "hoe":
 		try_till()
@@ -298,6 +228,7 @@ func _is_ui_blocking_world_input() -> bool:
 
 
 func try_spawn_animal(item_name: String) -> void:
+	print(DataDB.resolve_animal_id_for_item(item_name))
 	if not try_spawn_animal_from_item(item_name, player.global_position, player.z_index, "FARMING"):
 		push_warning("Failed to spawn animal for item '" + item_name + "' in " + location_key)
 
@@ -418,8 +349,10 @@ func try_plant(crop_info: Dictionary) -> void:
 		return
 
 	crops_tile_map_layer.set_cell(target_cell, crop_info["source_id"], crop_info["seedling"])
+	var growth_time := float(crop_info.get("growth_time", STAGE_GROWTH_TIME))
 	regrow_timers[target_cell] = {
-		"time": STAGE_GROWTH_TIME,
+		"time": growth_time,
+		"growth_time": growth_time,
 		"stage": 0,
 		"middle_coords": crop_info["middle_coords"],
 		"empty_coords": crop_info["empty_coords"],
@@ -510,17 +443,10 @@ func try_harvest() -> void:
 
 
 func harvest_tile(cell_coords: Vector2i, crop_info: Dictionary, target_layer: TileMapLayer) -> void:
-	var item_name: String = crop_info["item_name"]
-	var target_item: ItemData = null
-	var normalized_target := item_name.to_lower().strip_edges()
-
-	for key in ItemDatabase.items.keys():
-		if str(key).to_lower().strip_edges() == normalized_target:
-			target_item = ItemDatabase.items[key]
-			break
-
+	var item_id := str(crop_info["item_id"])
+	var target_item := DataDB.get_any_item(item_id)
 	if target_item == null:
-		push_error("error: '" + item_name + "' was not found in ItemDatabase!")
+		push_error("error: '" + item_id + "' was not found in DataDB!")
 		return
 
 	var harvest_amount := int(crop_info["harvest_amount"])
@@ -533,8 +459,10 @@ func harvest_tile(cell_coords: Vector2i, crop_info: Dictionary, target_layer: Ti
 	for _i in range(harvest_amount):
 		Globals.add_item(target_item, 1, stars)
 
+	var growth_time := float(crop_info.get("growth_time", STAGE_GROWTH_TIME))
 	regrow_timers[cell_coords] = {
-		"time": STAGE_GROWTH_TIME,
+		"time": growth_time,
+		"growth_time": growth_time,
 		"stage": 2,
 		"middle_coords": crop_info["middle_coords"],
 		"empty_coords": crop_info["empty_coords"],
@@ -547,29 +475,21 @@ func harvest_tile(cell_coords: Vector2i, crop_info: Dictionary, target_layer: Ti
 
 func advance_growth_stage(cell_coords: Vector2i) -> void:
 	var timer_data: Dictionary = regrow_timers[cell_coords]
+	var step_time := float(timer_data.get("growth_time", STAGE_GROWTH_TIME))
 	var layer: TileMapLayer = timer_data["layer"]
 	var stage := int(timer_data["stage"])
 
 	if stage == 0:
 		layer.set_cell(cell_coords, timer_data["source_id"], timer_data["middle_coords"])
 		timer_data["stage"] = 1
-		timer_data["time"] = STAGE_GROWTH_TIME
+		timer_data["time"] = step_time
 	elif stage == 1:
 		layer.set_cell(cell_coords, timer_data["source_id"], timer_data["empty_coords"])
 		timer_data["stage"] = 2
-		timer_data["time"] = STAGE_GROWTH_TIME
+		timer_data["time"] = step_time
 	else:
 		layer.set_cell(cell_coords, timer_data["source_id"], timer_data["full_coords"])
 		regrow_timers.erase(cell_coords)
-
-
-func get_crop_data_by_seed(seed_name: String) -> Variant:
-	if seed_name == "":
-		return null
-	for crop_pos in CROP_DATABASE:
-		if CROP_DATABASE[crop_pos]["seed_name"] == seed_name:
-			return CROP_DATABASE[crop_pos]
-	return null
 
 
 func roll_harvest_quality_stars() -> int:

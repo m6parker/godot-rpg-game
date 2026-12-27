@@ -1,0 +1,62 @@
+[
+  {
+	"id": "wild_berries",
+	"item_id": "wild_berries",
+	"seed_id": "wild_berries_seeds",
+	"source_id": 6,
+	"harvest_amount": 1,
+	"growth_time": 5.0,
+	"empty": [4, 2],
+	"seedling": [0, 1],
+	"middle": [4, 1],
+	"full": [4, 0]
+  },
+  {
+	"id": "blueberries",
+	"item_id": "blueberries",
+	"seed_id": "blueberries_seeds",
+	"source_id": 7,
+	"harvest_amount": 3,
+	"growth_time": 5.0,
+	"empty": [3, 0],
+	"seedling": [0, 1],
+	"middle": [1, 1],
+	"full": [2, 0]
+  },
+  {
+	"id": "chilli_pepper",
+	"item_id": "chilli_pepper",
+	"seed_id": "chilli_pepper_seeds",
+	"source_id": 7,
+	"harvest_amount": 1,
+	"growth_time": 5.0,
+	"empty": [3, 1],
+	"seedling": [0, 1],
+	"middle": [1, 1],
+	"full": [2, 1]
+  },
+  {
+	"id": "strawberry",
+	"item_id": "strawberry",
+	"seed_id": "strawberry_seeds",
+	"source_id": 7,
+	"harvest_amount": 1,
+	"growth_time": 5.0,
+	"empty": [3, 2],
+	"seedling": [0, 1],
+	"middle": [1, 1],
+	"full": [2, 2]
+  },
+  {
+	"id": "carrot",
+	"item_id": "carrot",
+	"seed_id": "carrot_seeds",
+	"source_id": 7,
+	"harvest_amount": 1,
+	"growth_time": 5.0,
+	"empty": [3, 3],
+	"seedling": [0, 0],
+	"middle": [1, 0],
+	"full": [2, 3]
+  }
+]

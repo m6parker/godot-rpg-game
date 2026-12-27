@@ -1,0 +1,38 @@
+[
+  {
+	"id": "sheep",
+	"spawn_item_id": "sheep",
+	"produce_item_id": "wool",
+	"reaction_text": "Baa!",
+	"reaction_anim": "bleat",
+	"movement_speed": 28.0,
+	"wander_radius": 60.0,
+	"frame_size": [16, 16],
+	"idle_texture": "res://assets/entities/farm_animals/sheep.png",
+	"walk_texture": "res://assets/entities/farm_animals/sheep_walking.png"
+  },
+  {
+	"id": "suffolk_sheep",
+	"spawn_item_id": "suffolk_sheep",
+	"produce_item_id": "wool",
+	"reaction_text": "Baa!",
+	"reaction_anim": "bleat",
+	"movement_speed": 28.0,
+	"wander_radius": 60.0,
+	"frame_size": [32, 32],
+	"idle_texture": "res://assets/entities/farm_animals/suffolk_sheep.png",
+	"walk_texture": "res://assets/entities/farm_animals/suffolk_sheep_walking.png"
+  },
+  {
+	"id": "chicken",
+	"spawn_item_id": "chicken",
+	"produce_item_id": "egg",
+	"reaction_text": "Cluck!",
+	"reaction_anim": "peck",
+	"movement_speed": 36.0,
+	"wander_radius": 45.0,
+	"frame_size": [16, 16],
+	"idle_texture": "res://assets/entities/farm_animals/chicken_walking.png",
+	"walk_texture": "res://assets/entities/farm_animals/chicken_walking.png"
+  }
+]

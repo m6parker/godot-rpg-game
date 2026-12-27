@@ -21,7 +21,7 @@
 [ext_resource type="Script" uid="uid://sesoyjjwylno" path="res://src/systems/day_night_cycler.gd" id="19_xw5lg"]
 [ext_resource type="Texture2D" uid="uid://coc2se6nvjna1" path="res://assets/ui/plant_preview.png" id="20_sgo2g"]
 [ext_resource type="PackedScene" uid="uid://ckfko6madwqbn" path="res://src/entities/tools/tool.tscn" id="21_7of43"]
-[ext_resource type="PackedScene" uid="uid://b4ciugworifh5" path="res://src/entities/npc/sheep.tscn" id="22_5affs"]
+[ext_resource type="PackedScene" uid="uid://b4ciugworifh5" path="res://src/entities/npc/animal.tscn" id="22_5affs"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_awrha"]
 texture = ExtResource("13_0wqet")
@@ -1321,12 +1321,16 @@ position = Vector2(-192, 68)
 item_key_name = "carrot_seeds"
 
 [node name="WorldItem12" parent="worldItems" unique_id=1889113233 instance=ExtResource("4_k8do8")]
-position = Vector2(-293, -71)
+position = Vector2(-356, -124)
 item_key_name = "sheep"
 
 [node name="WorldItem13" parent="worldItems" unique_id=1918407125 instance=ExtResource("4_k8do8")]
-position = Vector2(-272, -63)
+position = Vector2(-358, -139)
 item_key_name = "chicken"
+
+[node name="WorldItem14" parent="worldItems" unique_id=1594104175 instance=ExtResource("4_k8do8")]
+position = Vector2(-359, -157)
+item_key_name = "suffolk_sheep"
 
 [node name="Tools" type="Node2D" parent="." unique_id=1645526096]
 z_index = 1
@@ -1575,6 +1579,11 @@ metadata/_custom_type_script = "uid://nc57djd8us0d"
 [node name="Sheep" parent="." unique_id=2104296763 instance=ExtResource("22_5affs")]
 z_index = 1
 position = Vector2(-334, -66)
+
+[node name="Sheep2" parent="." unique_id=1911815778 instance=ExtResource("22_5affs")]
+z_index = 1
+position = Vector2(-382, -82)
+animal_id = "suffolk_sheep"
 
 [connection signal="body_entered" from="house_door" to="house_door" method="_on_body_entered"]
 [connection signal="body_exited" from="house_door" to="house_door" method="_on_body_exited"]

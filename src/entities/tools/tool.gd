@@ -29,11 +29,7 @@ func collect() -> void:
 
 
 func _fetch_item_from_database() -> void:
-	for key in ToolDatabase.items.keys():
-		if key.to_lower() == item_key_name.to_lower().strip_edges():
-			runtime_data = ToolDatabase.items[key]
-			break
-
+	runtime_data = DataDB.tools.get(DataDB.norm(item_key_name), null)
 
 func _update_sprite_preview() -> void:
 	var sprite = get_node_or_null("Sprite2D")

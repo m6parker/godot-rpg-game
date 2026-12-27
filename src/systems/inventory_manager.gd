@@ -3,15 +3,6 @@ extends RefCounted
 
 var _g: Node
 
-const TOOL_NAME_HINTS: Array[String] = [
-	"hoe",
-	"watering_can",
-	"axe",
-	"pickaxe",
-	"scythe",
-	"fishing_rod",
-	"rod"
-]
 
 func _init(globals_node: Node) -> void:
 	_g = globals_node
@@ -26,18 +17,9 @@ func is_seed_item(item: ItemData) -> bool:
 func is_tool_item(item: ItemData) -> bool:
 	if item == null:
 		return false
-	if "item_type" in item:
-		var raw_type: Variant = item.get("item_type")
-		if raw_type is String and str(raw_type).to_lower().strip_edges() == "tool":
-			return true
-		if raw_type is int and int(raw_type) != 0:
-			# Only match if your project defines a Tool enum value; adjust if needed.
-			pass
-	var slug := _item_slug(item)
-	for hint in TOOL_NAME_HINTS:
-		if slug == hint or slug.ends_with("_" + hint) or slug.begins_with(hint + "_"):
-			return true
-	return false
+	if item.item_type.to_lower().strip_edges() == "tool":
+		return true
+	return DataDB.tools.has(DataDB.norm(item.item_name))
 
 func item_supports_quality(item: ItemData) -> bool:
 	if item == null:
@@ -65,12 +47,14 @@ func get_stack_quality_stars(stack: InventoryStack, default_stars: int = 1) -> i
 		return clampi(int(stack.call("get_quality_stars")), 0, _g.MAX_QUALITY_STARS)
 	if "quality_stars" in stack:
 		return normalize_quality_stars(stack.quality_stars, default_stars)
-	if stack.item != null and "quality" in stack.item:
+	if stack.item != null and "quality" in stack:
 		return normalize_quality_stars(stack.item.quality, default_stars)
 	return normalize_quality_stars(default_stars, default_stars)
 
 func stacks_match_for_merge(target_stack: InventoryStack, incoming_stack: InventoryStack) -> bool:
-	if target_stack == null or incoming_stack == null or target_stack.item == null or incoming_stack.item == null:
+	if target_stack == null or incoming_stack == null or target_stack == incoming_stack:
+		return false
+	if target_stack.item == null or incoming_stack.item == null:
 		return false
 	if target_stack.has_method("can_stack_with"):
 		return bool(target_stack.call("can_stack_with", incoming_stack))
@@ -162,6 +146,7 @@ func remove_equipped_item(amount: int = 1) -> void:
 	var stack := _g.hotbar_slots[idx] as InventoryStack
 	if stack == null:
 		_g.equipped_item = null
+		_g.equipped_slot_index = -1
 		return
 	stack.count -= amount
 	if stack.count <= 0:
@@ -172,7 +157,12 @@ func remove_equipped_item(amount: int = 1) -> void:
 
 func move_to_hotbar(_item: Resource, inv_index: int, source_type: String = "inventory") -> bool:
 	var src := _array_for_container(source_type)
-	return false if src.is_empty() else _move_stack_into_array(src, inv_index, _g.hotbar_slots)
+	if src.is_empty():
+		return false
+	var moved := _move_stack_into_array(src, inv_index, _g.hotbar_slots)
+	if moved and source_type == "hotbar":
+		_sync_equipped_after_hotbar_change(inv_index)
+	return moved
 
 func move_to_crafting(_item: Resource, inv_index: int, source_type: String = "inventory") -> bool:
 	var src := _array_for_container(source_type)
@@ -220,7 +210,7 @@ func move_to_inventory(_item: Resource, source_type: String, source_index: int) 
 		"hotbar":
 			var moved := _move_stack_into_array(_g.hotbar_slots, source_index, _g.player_inventory)
 			if moved:
-				_clear_equipped_if_hotbar_slot(source_index)
+				_sync_equipped_after_hotbar_change(source_index)
 			return moved
 		"crafting":
 			var moved := _move_stack_into_array(_g.crafting_slots, source_index, _g.player_inventory)
@@ -305,6 +295,18 @@ func _clear_equipped_if_hotbar_slot(slot_idx: int) -> void:
 		_g.equipped_item = null
 		_g.equipped_slot_index = -1
 
+func _sync_equipped_after_hotbar_change(slot_idx: int) -> void:
+	if _g.equipped_slot_index != slot_idx:
+		return
+	if slot_idx < 0 or slot_idx >= _g.hotbar_slots.size():
+		_g.equipped_item = null
+		_g.equipped_slot_index = -1
+		return
+	var stack := _g.hotbar_slots[slot_idx] as InventoryStack
+	if stack == null or stack.item == null or stack.item != _g.equipped_item:
+		_g.equipped_item = null
+		_g.equipped_slot_index = -1
+
 func _take_one_from_slot(src: Array, source_index: int, source_type: String) -> InventoryStack:
 	if source_index < 0 or source_index >= src.size():
 		return null
@@ -356,12 +358,16 @@ func _move_stack_into_array(src: Array, source_index: int, dst: Array) -> bool:
 				moved_any = true
 				if source_stack.count <= 0:
 					src[source_index] = null
+					if src == _g.hotbar_slots:
+						_sync_equipped_after_hotbar_change(source_index)
 					return true
 
 	var empty_index := dst.find(null)
 	if empty_index != -1:
 		dst[empty_index] = source_stack
 		src[source_index] = null
+		if src == _g.hotbar_slots:
+			_sync_equipped_after_hotbar_change(source_index)
 		return true
 	return moved_any
 

@@ -1,0 +1,16 @@
+[
+  {
+	"id": "shop_merchant",
+	"name": "General Merchant",
+	"can_wander": false,
+	"use_dialogue": true,
+	"shop_categories": ["brewing", "foraging"]
+  },
+  {
+	"id": "farm_merchant",
+	"name": "Farm Merchant",
+	"can_wander": false,
+	"use_dialogue": true,
+	"shop_categories": ["farming"]
+  }
+]

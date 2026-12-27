@@ -24,6 +24,8 @@ func _resolve_interaction_area() -> Area2D:
 
 
 func _ready() -> void:
+	if npc_id != "":
+		apply_npc_data(npc_id)
 	starting_position = global_position
 	target_position = global_position
 	if animated_sprite != null:
@@ -36,6 +38,20 @@ func _ready() -> void:
 	if can_wander:
 		_update_behavior_loop()
 
+
+func apply_npc_data(id: String) -> void:
+	var key := DataDB.norm(id)
+	if not DataDB.npcs.has(key):
+		return
+	var data: Dictionary = DataDB.npcs[key]
+	movement_speed = float(data.get("movement_speed", movement_speed))
+	wander_radius = float(data.get("wander_radius", wander_radius))
+	can_wander = bool(data.get("can_wander", can_wander))
+
+	if animated_sprite != null:
+		var frames := DataDB.build_sprite_frames(data)
+		if frames != null:
+			animated_sprite.sprite_frames = frames
 
 func _exit_tree() -> void:
 	_wander_active = false

@@ -65,14 +65,7 @@ func _update_slots() -> void:
 
 
 func _find_item_in_database(result_name: String) -> ItemData:
-	var target := result_name.to_lower().strip_edges()
-	for key in ItemDatabase.items.keys():
-		var clean_key := str(key).to_lower().strip_edges()
-		var underscore_key := clean_key.replace(" ", "_")
-		if clean_key == target or underscore_key == target:
-			return ItemDatabase.items.get(key) as ItemData
-	return null
-
+	return DataDB.get_any_item(result_name)
 
 func check_recipe() -> ItemData:
 	# make sure the last slot only has vessel/bottle items
