@@ -31,7 +31,7 @@
 	"reaction_anim": "peck",
 	"movement_speed": 36.0,
 	"wander_radius": 45.0,
-	"frame_size": [16, 16],
+	"frame_size": [32, 32],
 	"idle_texture": "res://assets/entities/farm_animals/chicken_walking.png",
 	"walk_texture": "res://assets/entities/farm_animals/chicken_walking.png"
   }
