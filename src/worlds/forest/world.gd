@@ -27,6 +27,7 @@ const MAX_TOOL_REACH_PIXELS := 96.0 # 32x32 tile size
 # growth stuff
 const STAGE_GROWTH_TIME := 5.0 # default seconds per stage
 var regrow_timers: Dictionary = {}
+var chopped_trees: Array[Vector2i] = []
 var can_interact: bool = false
 var _harvest_target: Dictionary = {}
 
@@ -78,6 +79,11 @@ func get_crop_data_by_seed(seed_name: String) -> Variant:
 	return DataDB.get_crop_by_seed(seed_name)
 
 
+func on_tree_chopped(cell: Vector2i) -> void:
+	if not chopped_trees.has(cell):
+		chopped_trees.append(cell)
+
+
 func _collect_layer_states(layer: TileMapLayer, layer_name: String, saved_cells: Dictionary) -> void:
 	for cell_variant in layer.get_used_cells():
 		var cell: Vector2i = cell_variant
@@ -127,15 +133,21 @@ func _collect_extra_state() -> Dictionary:
 		if tile_data and tile_data.get_custom_data("is_soil") == true:
 			saved_soil.append([cell.x, cell.y])
 
+	var saved_chopped_trees := []
+	for cell in chopped_trees:
+		saved_chopped_trees.append([cell.x, cell.y])
+
 	return {
 		"cells": saved_cells,
-		"tilled_soil": saved_soil
+		"tilled_soil": saved_soil,
+		"chopped_trees": saved_chopped_trees
 	}
 
 
 func _apply_extra_state(state: Dictionary) -> void:
 	var saved_cells: Dictionary = state.get("cells", {})
 	regrow_timers.clear()
+	chopped_trees.clear()
 	crops_tile_map_layer.clear()
 	harvestables_tile_map_layer.clear()
 
@@ -175,10 +187,23 @@ func _apply_extra_state(state: Dictionary) -> void:
 			var key := "empty_coords" if data.get("is_harvested", false) else "full_coords"
 			target_layer.set_cell(cell, source_id, Vector2i(data[key][0], data[key][1]))
 
+	var raw_chopped: Variant = state.get("chopped_trees", [])
+	if raw_chopped is Array:
+		for cell_arr in raw_chopped:
+			if cell_arr is Array and cell_arr.size() >= 2:
+				var cell := Vector2i(int(cell_arr[0]), int(cell_arr[1]))
+				if not chopped_trees.has(cell):
+					chopped_trees.append(cell)
+				if trees_tile_map_layer != null:
+					trees_tile_map_layer.erase_cell(cell)
+
 
 func _dispatch_equipped_action(equipped_name: String) -> bool:
 	if equipped_name == "hoe":
 		try_till()
+		return true
+	if equipped_name == "axe":
+		try_chop_tree()
 		return true
 	if resolve_animal_type_for_item(equipped_name) != "":
 		try_spawn_animal(equipped_name)

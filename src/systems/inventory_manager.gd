@@ -21,10 +21,13 @@ func is_tool_item(item: ItemData) -> bool:
 		return true
 	return DataDB.tools.has(DataDB.norm(item.item_name))
 
+func is_building_item(item: ItemData) -> bool:
+	return "wood" in _item_slug(item)
+
 func item_supports_quality(item: ItemData) -> bool:
 	if item == null:
 		return false
-	return not is_vessel_item(item) and not is_seed_item(item) and not is_tool_item(item)
+	return not is_vessel_item(item) and not is_seed_item(item) and not is_tool_item(item) and not is_building_item(item)
 
 func normalize_quality_stars(raw_quality: Variant, default_stars: int = 1) -> int:
 	var max_stars: int = _g.MAX_QUALITY_STARS

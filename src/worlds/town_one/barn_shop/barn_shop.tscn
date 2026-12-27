@@ -446,10 +446,9 @@ position = Vector2(389.99997, 196.00002)
 scale = Vector2(0.74022055, 0.9391944)
 zoom = Vector2(4, 4)
 
-[node name="merchant" type="CharacterBody2D" parent="." unique_id=1942364407 node_paths=PackedStringArray("shop_menu")]
+[node name="merchant" type="CharacterBody2D" parent="." unique_id=1942364407]
 position = Vector2(456, 202)
 script = ExtResource("9_tcxx6")
-shop_menu = NodePath("")
 use_dialogue = true
 shop_category = "farming"
 npc_id = "barn_merchant"
@@ -482,5 +481,13 @@ visible = false
 [node name="Animal" parent="." unique_id=2104296763 instance=ExtResource("14_gkhfk")]
 position = Vector2(341, 176)
 animal_id = "suffolk_sheep"
+
+[node name="Animal2" parent="." unique_id=1027849211 instance=ExtResource("14_gkhfk")]
+position = Vector2(290, 175)
+animal_id = "chicken"
+
+[node name="Animal3" parent="." unique_id=1256515897 instance=ExtResource("14_gkhfk")]
+position = Vector2(397, 176)
+animal_id = "chicken"
 
 [connection signal="body_entered" from="door" to="door" method="_on_body_entered"]

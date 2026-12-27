@@ -6,6 +6,14 @@ class_name LocationScene
 @export var chicken_scene: PackedScene
 @export var animal_scene: PackedScene # single generic animal.tscn (e.g. copy sheep.tscn)
 
+# tree chopping stuff (no regrowth)
+const TREE_MAX_HP := 3
+const TREE_WOOD_ITEM_ID := "wood"
+const TREE_WOOD_DROP_MIN := 3
+const TREE_WOOD_DROP_MAX := 6
+const TREE_SKILL_NAME := "FORAGING"
+var tree_hp: Dictionary = {}
+
 var animal_scenes: Dictionary = {} # runtime registry: normalized_id -> PackedScene
 
 const TILE_SIZE_PX := 32.0
@@ -27,6 +35,105 @@ func _exit_tree() -> void:
 		return
 	_has_saved_on_exit = true
 	save_location_state()
+
+func _process(delta: float) -> void:
+	if has_method("sync_harvest_indicator"):
+		call("sync_harvest_indicator")
+	if has_method("update_harvest_highlight"):
+		call("update_harvest_highlight", delta)
+	if has_method("update_preview"):
+		call("update_preview")
+
+func _dispatch_equipped_action(equipped_name: String) -> bool:
+	if equipped_name == "hoe" and has_method("try_till"):
+		call("try_till")
+		return true
+	if equipped_name == "axe":
+		try_chop_tree()
+		return true
+	if resolve_animal_type_for_item(equipped_name) != "":
+		if has_method("try_spawn_animal"):
+			call("try_spawn_animal", equipped_name)
+		else:
+			var player_node := _get_player_node()
+			var pos := player_node.global_position if player_node != null else Vector2.ZERO
+			var z_val := player_node.z_index if player_node != null else 0
+			try_spawn_animal_from_item(equipped_name, pos, z_val, "FARMING")
+		return true
+	if has_method("get_crop_data_by_seed"):
+		var seed_crop = call("get_crop_data_by_seed", equipped_name)
+		if seed_crop != null and has_method("try_plant"):
+			call("try_plant", seed_crop)
+			return true
+	return false
+
+func _get_trees_tile_map_layer() -> TileMapLayer:
+	if "trees_tile_map_layer" in self and self.trees_tile_map_layer is TileMapLayer:
+		return self.trees_tile_map_layer
+	return get_node_or_null("worldMap/trees") as TileMapLayer
+
+func _get_player_node() -> Node2D:
+	if "player" in self and self.player is Node2D:
+		return self.player
+	var p := find_child("player", true, false) as Node2D
+	if p == null:
+		p = get_tree().get_first_node_in_group("player") as Node2D
+	return p
+
+func try_chop_tree() -> void:
+	var trees_layer := _get_trees_tile_map_layer()
+	var player_node := _get_player_node()
+	if trees_layer == null or player_node == null:
+		return
+
+	var hovered_cell := trees_layer.local_to_map(trees_layer.to_local(get_global_mouse_position()))
+	var cell_center := trees_layer.to_global(trees_layer.map_to_local(hovered_cell))
+	var max_reach := float(self.MAX_TOOL_REACH_PIXELS) if "MAX_TOOL_REACH_PIXELS" in self else 96.0
+	if player_node.global_position.distance_to(cell_center) > max_reach:
+		print("Too far to chop!")
+		return
+
+	if trees_layer.get_cell_source_id(hovered_cell) == -1 or trees_layer.get_cell_atlas_coords(hovered_cell) == Vector2i(-1, -1):
+		return
+
+	var current_hp := int(tree_hp.get(hovered_cell, TREE_MAX_HP)) - 1
+	if current_hp > 0:
+		tree_hp[hovered_cell] = current_hp
+		return
+
+	tree_hp.erase(hovered_cell)
+	_fell_tree(trees_layer, hovered_cell)
+
+func _fell_tree(trees_layer: TileMapLayer, cell: Vector2i) -> void:
+	var wood_item := DataDB.get_any_item(TREE_WOOD_ITEM_ID)
+	if wood_item == null:
+		push_error("error: '" + TREE_WOOD_ITEM_ID + "' was not found in DataDB!")
+		return
+
+	var drop_amount := randi_range(TREE_WOOD_DROP_MIN, TREE_WOOD_DROP_MAX)
+	var stars := 1
+	if has_method("roll_harvest_quality_stars"):
+		stars = int(call("roll_harvest_quality_stars"))
+
+	if Globals.can_fit_item(wood_item, drop_amount, stars):
+		for _i in range(drop_amount):
+			Globals.add_item(wood_item, 1, stars)
+	else:
+		var added := 0
+		for _i in range(drop_amount):
+			if Globals.can_fit_item(wood_item, 1, stars):
+				Globals.add_item(wood_item, 1, stars)
+				added += 1
+		if added == 0:
+			print("inventory full!")
+			return
+
+	trees_layer.erase_cell(cell)
+	trees_layer.erase_cell(cell)
+	if has_method("on_tree_chopped"):
+		call("on_tree_chopped", cell)
+	if Globals.playerSkills.has(TREE_SKILL_NAME):
+		Globals.increase_skill(TREE_SKILL_NAME)
 
 func _apply_transition_spawn() -> void:
 	if Globals.is_loading_save:
@@ -191,6 +298,7 @@ func save_location_state(force_animals: bool = false) -> void:
 	_is_saving_state = false
 
 func load_location_state() -> void:
+	tree_hp.clear()
 	if not Globals.world_states.has(location_key) or not (Globals.world_states[location_key] is Dictionary):
 		return
 	var state: Dictionary = Globals.world_states[location_key]

@@ -66,6 +66,12 @@
 		"type": "foraging"
 	},
 	{
+		"name": "wood",
+		"price": 1,
+		"description": "logs to build stuff",
+		"type": "foraging"
+	},
+	{
 		"name": "empty_bottle",
 		"price": 1,
 		"description": "item description",
