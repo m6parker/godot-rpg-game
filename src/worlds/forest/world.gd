@@ -24,6 +24,7 @@ const SOIL_TILESET_SOURCE_ID := 9
 const SOIL_ATLAS_COORDS := Vector2i(0, 4)
 const FENCE_TERRAIN_SET := 3
 const FENCE_TERRAIN_ID := 0 # index of fences terrain inside terrain set 3
+const FENCE_MAX_HP := 3
 const MAX_TOOL_REACH_PIXELS := 96.0 # 32x32 tile size
 
 # growth stuff
@@ -31,6 +32,8 @@ const STAGE_GROWTH_TIME := 5.0 # default seconds per stage
 var regrow_timers: Dictionary = {}
 var chopped_trees: Array[Vector2i] = []
 var placed_fences: Array[Vector2i] = []
+var fence_hp: Dictionary = {}
+var fence_gates: Dictionary = {} # cell (Vector2i) -> {"source_id": int, "closed": Vector2i, "open": Vector2i, "is_open": bool}
 var can_interact: bool = false
 var _harvest_target: Dictionary = {}
 
@@ -87,6 +90,11 @@ func is_fence_item(item_name: String) -> bool:
 	return n == "fence" or n.ends_with("_fence") or n.ends_with(" fence")
 
 
+func is_gate_item(item_name: String) -> bool:
+	var n := item_name.strip_edges().to_lower()
+	return n == "gate" or n == "fence_gate" or n == "fence gate" or n.ends_with("_gate") or n.ends_with(" gate")
+
+
 func _get_fence_neighbors(cell: Vector2i) -> Array[Vector2i]:
 	return [
 		cell + Vector2i.UP,
@@ -96,9 +104,55 @@ func _get_fence_neighbors(cell: Vector2i) -> Array[Vector2i]:
 	]
 
 
+func _is_fence_or_gate_at(cell: Vector2i) -> bool:
+	return placed_fences.has(cell) or fence_gates.has(cell) or _has_tile_at(fences_tile_map_layer, cell)
+
+
+func _pick_gate_coords(cell: Vector2i) -> Dictionary:
+	var has_up := _is_fence_or_gate_at(cell + Vector2i.UP)
+	var has_down := _is_fence_or_gate_at(cell + Vector2i.DOWN)
+	var has_left := _is_fence_or_gate_at(cell + Vector2i.LEFT)
+	var has_right := _is_fence_or_gate_at(cell + Vector2i.RIGHT)
+
+	# vertical below one fence
+	if has_up and not has_down and not has_left and not has_right:
+		return {"closed": Vector2i(1, 1), "open": Vector2i(1, 2)}
+
+	# vertical between two fences or above one fence
+	if (has_up and has_down) or (has_down and not has_up and not has_left and not has_right):
+		return {"closed": Vector2i(0, 1), "open": Vector2i(0, 2)}
+
+	# horizontal
+	return {"closed": Vector2i(3, 2), "open": Vector2i(3, 1)}
+
+
 func on_tree_chopped(cell: Vector2i) -> void:
 	if not chopped_trees.has(cell):
 		chopped_trees.append(cell)
+
+
+func on_fence_removed(cell: Vector2i) -> void:
+	placed_fences.erase(cell)
+	fence_hp.erase(cell)
+	fence_gates.erase(cell)
+
+	if fences_tile_map_layer == null:
+		return
+
+	var remaining_neighbors: Array[Vector2i] = []
+	for neighbor in _get_fence_neighbors(cell):
+		if fence_gates.has(neighbor):
+			continue
+		if _has_tile_at(fences_tile_map_layer, neighbor) or placed_fences.has(neighbor):
+			remaining_neighbors.append(neighbor)
+
+	if not remaining_neighbors.is_empty():
+		fences_tile_map_layer.set_cells_terrain_connect(
+			remaining_neighbors,
+			FENCE_TERRAIN_SET,
+			FENCE_TERRAIN_ID,
+			false
+		)
 
 
 func _collect_layer_states(layer: TileMapLayer, layer_name: String, saved_cells: Dictionary) -> void:
@@ -158,11 +212,27 @@ func _collect_extra_state() -> Dictionary:
 	for cell in placed_fences:
 		saved_fences.append([cell.x, cell.y])
 
+	var saved_gates := []
+	for cell_variant in fence_gates.keys():
+		var cell: Vector2i = cell_variant
+		var gate: Dictionary = fence_gates[cell]
+		var closed: Vector2i = gate.get("closed", Vector2i(3, 2))
+		var open: Vector2i = gate.get("open", Vector2i(3, 1))
+		saved_gates.append({
+			"x": cell.x,
+			"y": cell.y,
+			"source_id": int(gate.get("source_id", 0)),
+			"closed": [closed.x, closed.y],
+			"open": [open.x, open.y],
+			"is_open": bool(gate.get("is_open", false))
+		})
+
 	return {
 		"cells": saved_cells,
 		"tilled_soil": saved_soil,
 		"chopped_trees": saved_chopped_trees,
-		"placed_fences": saved_fences
+		"placed_fences": saved_fences,
+		"fence_gates": saved_gates
 	}
 
 
@@ -171,6 +241,8 @@ func _apply_extra_state(state: Dictionary) -> void:
 	regrow_timers.clear()
 	chopped_trees.clear()
 	placed_fences.clear()
+	fence_hp.clear()
+	fence_gates.clear()
 	crops_tile_map_layer.clear()
 	harvestables_tile_map_layer.clear()
 
@@ -220,12 +292,33 @@ func _apply_extra_state(state: Dictionary) -> void:
 				if trees_tile_map_layer != null:
 					trees_tile_map_layer.erase_cell(cell)
 
+	var raw_gates: Variant = state.get("fence_gates", [])
+	if raw_gates is Array:
+		for entry in raw_gates:
+			if not (entry is Dictionary):
+				continue
+			var cell := Vector2i(int(entry.get("x", 0)), int(entry.get("y", 0)))
+			var closed_arr: Array = entry.get("closed", [3, 2])
+			var open_arr: Array = entry.get("open", [3, 1])
+			var gate := {
+				"source_id": int(entry.get("source_id", 0)),
+				"closed": Vector2i(int(closed_arr[0]), int(closed_arr[1])),
+				"open": Vector2i(int(open_arr[0]), int(open_arr[1])),
+				"is_open": bool(entry.get("is_open", false))
+			}
+			fence_gates[cell] = gate
+			if fences_tile_map_layer != null:
+				var atlas: Vector2i = gate["open"] if gate["is_open"] else gate["closed"]
+				fences_tile_map_layer.set_cell(cell, int(gate["source_id"]), atlas)
+
 	var raw_fences: Variant = state.get("placed_fences", [])
 	if raw_fences is Array:
 		var restore_cells: Array[Vector2i] = []
 		for cell_arr in raw_fences:
 			if cell_arr is Array and cell_arr.size() >= 2:
 				var cell := Vector2i(int(cell_arr[0]), int(cell_arr[1]))
+				if fence_gates.has(cell):
+					continue
 				if not placed_fences.has(cell):
 					placed_fences.append(cell)
 				restore_cells.append(cell)
@@ -242,6 +335,10 @@ func _dispatch_equipped_action(equipped_name: String) -> bool:
 	if equipped_name == "axe":
 		_play_item_swing(target_pos)
 		try_chop_tree()
+		return true
+	if is_gate_item(equipped_name):
+		_play_item_swing(target_pos)
+		try_place_gate(equipped_name)
 		return true
 	if is_fence_item(equipped_name):
 		_play_item_swing(target_pos)
@@ -273,17 +370,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (is_lmb or is_tool_action or is_interact):
 		return
 
-	var equipped_name := _get_equipped_name()
-	if is_lmb or is_tool_action:
-		if not _dispatch_equipped_action(equipped_name):
+	if is_interact:
+		if try_toggle_gate():
+			get_viewport().set_input_as_handled()
+			return
+		if not _harvest_target.is_empty():
 			try_harvest()
+		else:
+			_dispatch_equipped_action(_get_equipped_name())
 		get_viewport().set_input_as_handled()
 		return
 
-	if not _harvest_target.is_empty():
-		try_harvest()
-	else:
-		_dispatch_equipped_action(equipped_name)
+	var equipped_name := _get_equipped_name()
+	if not _dispatch_equipped_action(equipped_name):
+		if not try_toggle_gate():
+			try_harvest()
 	get_viewport().set_input_as_handled()
 
 
@@ -349,7 +450,7 @@ func is_valid_tilling_tile(cell: Vector2i) -> bool:
 			return false
 
 	# 3. Must not have an active growth timer or anything on blocking layers
-	if regrow_timers.has(cell):
+	if regrow_timers.has(cell) or fence_gates.has(cell):
 		return false
 
 	var blocking_layers: Array[TileMapLayer] = [
@@ -389,7 +490,7 @@ func try_till() -> void:
 func is_valid_fence_tile(cell: Vector2i) -> bool:
 	if fences_tile_map_layer == null:
 		return false
-	if _has_tile_at(fences_tile_map_layer, cell):
+	if fence_gates.has(cell) or _has_tile_at(fences_tile_map_layer, cell):
 		return false
 	var blocking_layers: Array[TileMapLayer] = [
 		crops_tile_map_layer,
@@ -423,6 +524,8 @@ func try_place_fence(_item_name: String = "") -> bool:
 
 	var cells_to_connect: Array[Vector2i] = [target_cell]
 	for neighbor in _get_fence_neighbors(target_cell):
+		if fence_gates.has(neighbor):
+			continue
 		if _has_tile_at(fences_tile_map_layer, neighbor) or placed_fences.has(neighbor):
 			cells_to_connect.append(neighbor)
 
@@ -435,24 +538,91 @@ func try_place_fence(_item_name: String = "") -> bool:
 	return true
 
 
+func try_place_gate(_item_name: String = "") -> bool:
+	if fences_tile_map_layer == null:
+		return false
+
+	var cell := get_hovered_tile_cell(fences_tile_map_layer)
+	if not is_cell_in_reach(cell, fences_tile_map_layer):
+		print("Too far to place gate!")
+		return false
+
+	if not placed_fences.has(cell) and not _has_tile_at(fences_tile_map_layer, cell):
+		print("Place a fence first!")
+		return false
+
+	if fence_gates.has(cell):
+		print("Already a gate!")
+		return false
+
+	var source_id := fences_tile_map_layer.get_cell_source_id(cell)
+	if source_id == -1:
+		return false
+
+	var coords := _pick_gate_coords(cell)
+	placed_fences.erase(cell)
+	fence_hp.erase(cell)
+
+	fence_gates[cell] = {
+		"source_id": source_id,
+		"closed": coords["closed"],
+		"open": coords["open"],
+		"is_open": false
+	}
+
+	fences_tile_map_layer.set_cell(cell, source_id, coords["closed"])
+	Globals.remove_equipped_item(1)
+	return true
+
+
+func try_toggle_gate() -> bool:
+	if fences_tile_map_layer == null:
+		return false
+
+	var candidates: Array[Vector2i] = [get_hovered_tile_cell(fences_tile_map_layer)]
+	var player_cell := fences_tile_map_layer.local_to_map(fences_tile_map_layer.to_local(player.global_position))
+	for offset in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var c: Vector2i = player_cell + offset
+		if not candidates.has(c):
+			candidates.append(c)
+
+	for cell in candidates:
+		if not fence_gates.has(cell):
+			continue
+		if not is_cell_in_reach(cell, fences_tile_map_layer):
+			continue
+		var gate: Dictionary = fence_gates[cell]
+		gate["is_open"] = not bool(gate.get("is_open", false))
+		var atlas: Vector2i = gate["open"] if gate["is_open"] else gate["closed"]
+		fences_tile_map_layer.set_cell(cell, int(gate["source_id"]), atlas)
+		fence_gates[cell] = gate
+		return true
+
+	return false
+
+
 func update_preview() -> void:
 	var equipped_name := _get_equipped_name()
 	var seed_crop_data = get_crop_data_by_seed(equipped_name)
 	var is_fence := is_fence_item(equipped_name)
-	if seed_crop_data == null and equipped_name != "hoe" and not is_fence:
+	var is_gate := is_gate_item(equipped_name)
+	if seed_crop_data == null and equipped_name != "hoe" and not is_fence and not is_gate:
 		plant_preview.visible = false
 		return
 
-	var target_cell := get_hovered_tile_cell(soil_tile_map_layer)
-	plant_preview.global_position = soil_tile_map_layer.to_global(soil_tile_map_layer.map_to_local(target_cell))
+	var ref_layer := fences_tile_map_layer if (is_fence or is_gate) else soil_tile_map_layer
+	var target_cell := get_hovered_tile_cell(ref_layer)
+	plant_preview.global_position = ref_layer.to_global(ref_layer.map_to_local(target_cell))
 
-	var in_reach := is_cell_in_reach(target_cell, soil_tile_map_layer)
+	var in_reach := is_cell_in_reach(target_cell, ref_layer)
 	var is_valid := false
 	if in_reach:
 		if equipped_name == "hoe":
 			is_valid = is_valid_tilling_tile(target_cell)
 		elif is_fence:
 			is_valid = is_valid_fence_tile(target_cell)
+		elif is_gate:
+			is_valid = not fence_gates.has(target_cell) and (placed_fences.has(target_cell) or _has_tile_at(fences_tile_map_layer, target_cell))
 		else:
 			is_valid = is_valid_planting_tile(target_cell)
 
@@ -505,7 +675,7 @@ func update_harvest_highlight(_delta: float) -> void:
 		return
 
 	var equipped_name := _get_equipped_name()
-	if (equipped_name == "hoe" or is_fence_item(equipped_name) or get_crop_data_by_seed(equipped_name) != null) and plant_preview != null and plant_preview.visible:
+	if (equipped_name == "hoe" or is_fence_item(equipped_name) or is_gate_item(equipped_name) or get_crop_data_by_seed(equipped_name) != null) and plant_preview != null and plant_preview.visible:
 		harvest_highlight.visible = false
 		return
 
@@ -629,23 +799,3 @@ func roll_harvest_quality_stars() -> int:
 	if roll < three_star_chance + two_star_chance:
 		return 2
 	return 1
-	
-func on_fence_removed(cell: Vector2i) -> void:
-	placed_fences.erase(cell)
-	fence_hp.erase(cell)
-
-	if fences_tile_map_layer == null:
-		return
-
-	var remaining_neighbors: Array[Vector2i] = []
-	for neighbor in _get_fence_neighbors(cell):
-		if _has_tile_at(fences_tile_map_layer, neighbor) or placed_fences.has(neighbor):
-			remaining_neighbors.append(neighbor)
-
-	if not remaining_neighbors.is_empty():
-		fences_tile_map_layer.set_cells_terrain_connect(
-			remaining_neighbors,
-			FENCE_TERRAIN_SET,
-			FENCE_TERRAIN_ID,
-			false
-		)

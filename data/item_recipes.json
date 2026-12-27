@@ -43,5 +43,14 @@
 		"result": [
 			"fence"
 		]
+	},
+	{
+		"ingredients": [
+			"wood",
+			"fence",
+		],
+		"result": [
+			"fence_gate"
+		]
 	}
 ]

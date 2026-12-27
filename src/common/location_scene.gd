@@ -13,12 +13,6 @@ const TREE_WOOD_DROP_MIN := 3
 const TREE_WOOD_DROP_MAX := 6
 const TREE_SKILL_NAME := "FORAGING"
 var tree_hp: Dictionary = {}
-const FENCE_MAX_HP := 3
-var fence_hp: Dictionary = {}
-
-# item swing animation
-const SWING_DURATION := 0.22
-const SWING_DISTANCE := 18.0
 
 var animal_scenes: Dictionary = {} # runtime registry: normalized_id -> PackedScene
 
@@ -51,14 +45,27 @@ func _process(delta: float) -> void:
 
 func _dispatch_equipped_action(equipped_name: String) -> bool:
 	var target_pos := get_global_mouse_position()
-	_play_item_swing(target_pos)
-	if equipped_name == "hoe" and has_method("try_till"):
-		call("try_till")
+	if equipped_name == "hoe":
+		_play_item_swing(target_pos)
+		if has_method("try_till"):
+			call("try_till")
 		return true
 	if equipped_name == "axe":
+		_play_item_swing(target_pos)
 		try_chop_tree()
 		return true
+	if has_method("is_gate_item") and bool(call("is_gate_item", equipped_name)):
+		_play_item_swing(target_pos)
+		if has_method("try_place_gate"):
+			call("try_place_gate", equipped_name)
+		return true
+	if has_method("is_fence_item") and bool(call("is_fence_item", equipped_name)):
+		_play_item_swing(target_pos)
+		if has_method("try_place_fence"):
+			call("try_place_fence", equipped_name)
+		return true
 	if resolve_animal_type_for_item(equipped_name) != "":
+		_play_item_swing(target_pos)
 		if has_method("try_spawn_animal"):
 			call("try_spawn_animal", equipped_name)
 		else:
@@ -69,24 +76,12 @@ func _dispatch_equipped_action(equipped_name: String) -> bool:
 		return true
 	if has_method("get_crop_data_by_seed"):
 		var seed_crop = call("get_crop_data_by_seed", equipped_name)
-		if seed_crop != null and has_method("try_plant"):
-			call("try_plant", seed_crop)
+		if seed_crop != null:
+			_play_item_swing(target_pos)
+			if has_method("try_plant"):
+				call("try_plant", seed_crop)
 			return true
 	return false
-
-
-func _get_equipped_item_texture() -> Texture2D:
-	var item := Globals.get_equipped_item()
-	if item == null:
-		return null
-	for prop in ["item_texture", "icon", "texture", "sprite", "item_icon", "atlas_texture"]:
-		if prop in item:
-			var val: Variant = item.get(prop)
-			if val is Texture2D:
-				return val as Texture2D
-	push_warning("LocationScene: no Texture2D property found on equipped item '%s'" % str(item))
-	return null
-
 
 func _play_item_swing(target_world_pos: Vector2) -> void:
 	var player_node := _get_player_node()
@@ -231,7 +226,7 @@ func _collect_extra_state() -> Dictionary:
 
 # Override in subclasses to apply extra state on load
 func _apply_extra_state(_state: Dictionary) -> void:
-	fence_hp.clear()
+	pass
 
 func resolve_animal_type_for_item(item_name: String) -> String:
 	return DataDB.resolve_animal_id_for_item(item_name)
