@@ -6,6 +6,11 @@ extends Control
 var flameOn: bool = false
 
 func _ready() -> void:
+	_configure_slot($Panel/ingredients_container/ingredients_slot, "brewing", 0)
+	_configure_slot($Panel/ingredients_container/ingredients_slot2, "brewing", 1)
+	_configure_slot($Panel/ingredients_container/ingredients_slot3, "brewing", 2)
+	_configure_slot($Panel/yeild_container/yield_slot, "brewing_result", 0)
+	
 	Globals.brewing_updated.connect(_update_slots)
 	Globals.inventory_updated.connect(_update_slots)
 	$Panel/brew_button.pressed.connect(_on_brew_button_pressed)
@@ -13,7 +18,15 @@ func _ready() -> void:
 	_initialize_inventory_display_slots()
 	_update_slots()
 
-
+func _configure_slot(slot: Node, type: String, idx: int) -> void:
+	if slot == null:
+		return
+	if "container_type" in slot:
+		slot.container_type = type
+	if "slot_index" in slot:
+		slot.slot_index = idx
+		
+		
 func _initialize_inventory_display_slots() -> void:
 	if not brewing_inv_container:
 		return
@@ -39,10 +52,13 @@ func validate_slot_drop(type: String, index: int, item_data: Resource) -> bool:
 
 
 func _update_slots() -> void:
-	var slot1 = $Panel/ingredients_container/ingredient_slot
-	var slot2 = $Panel/ingredients_container/ingredient_slot2
-	var slot3 = $Panel/ingredients_container/ingredient_slot3
-	var res_slot = $Panel/yeild_container/yield_slot
+	if Globals.brewing_slots.size() < 3:
+		return
+
+	var slot1 := $Panel/ingredients_container/ingredients_slot
+	var slot2 := $Panel/ingredients_container/ingredients_slot2
+	var slot3 := $Panel/ingredients_container/ingredients_slot3
+	var res_slot := $Panel/yeild_container/yield_slot
 
 	if slot1: slot1.display_item(Globals.brewing_slots[0])
 	if slot2: slot2.display_item(Globals.brewing_slots[1])
@@ -51,16 +67,17 @@ func _update_slots() -> void:
 	if res_slot: res_slot.display_item(Globals.brewing_result)
 
 	if brewing_inv_container:
-		var inv_slots = brewing_inv_container.get_children()
+		var inv_slots := brewing_inv_container.get_children()
 		for i in range(inv_slots.size()):
-			if i >= Globals.player_inventory.size():
-				break
-			var slot = inv_slots[i]
-			if slot.has_method("display_item"):
+			var slot := inv_slots[i]
+			if not slot.has_method("display_item"):
+				continue
+			if i < Globals.player_inventory.size():
 				slot.display_item(Globals.player_inventory[i])
+			else:
+				slot.display_item(null)
 
-	# enable brew button when valid recipe is given
-	var can_brew = check_recipe() != null and Globals.brewing_result == null
+	var can_brew := check_recipe() != null and Globals.brewing_result == null
 	$Panel/brew_button.disabled = !can_brew
 
 
@@ -68,6 +85,9 @@ func _find_item_in_database(result_name: String) -> ItemData:
 	return DataDB.get_any_item(result_name)
 
 func check_recipe() -> ItemData:
+	if Globals.brewing_slots.size() < 3:
+		return null
+		
 	# make sure the last slot only has vessel/bottle items
 	var slot3_entry = Globals.brewing_slots[2]
 	if slot3_entry == null or not Globals.is_vessel_item(_extract_item(slot3_entry)):

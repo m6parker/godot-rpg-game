@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b26e4armr0yge" path="res://src/ui/menus/brewing_menu.gd" id="1_euycs"]
 [ext_resource type="Texture2D" uid="uid://d3dgdunw8bkc7" path="res://assets/ui/brewing_menu_ui.png" id="2_512dm"]
-[ext_resource type="Script" uid="uid://l6gnhxeie2w" path="res://src/ui/item_slot.gd" id="2_euycs"]
-[ext_resource type="Texture2D" uid="uid://sbj0brnsmgrn" path="res://assets/ui/hover_sprite.png" id="3_4m0i2"]
+[ext_resource type="PackedScene" uid="uid://bhlslod2p57yn" path="res://src/ui/item_slot.tscn" id="3_lceks"]
 [ext_resource type="Texture2D" uid="uid://d2aosj1tljnsd" path="res://assets/ui/animations/animation_flame.png" id="5_mqfod"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lceks"]
@@ -118,108 +117,38 @@ text = "vessel:"
 
 [node name="ingredients_container" type="Node2D" parent="Panel" unique_id=2029156088]
 
-[node name="ingredient_slot" type="Panel" parent="Panel/ingredients_container" unique_id=1297436189]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 64)
-offset_left = 646.0
-offset_top = 72.0
-offset_right = 710.0
-offset_bottom = 136.0
-script = ExtResource("2_euycs")
+[node name="ingredients_slot" parent="Panel/ingredients_container" unique_id=127676792 instance=ExtResource("3_lceks")]
+offset_left = 449.0
+offset_top = 286.0
+offset_right = 536.0
+offset_bottom = 374.0
 container_type = "brewing"
-slot_index = 0
 
-[node name="icon" type="TextureRect" parent="Panel/ingredients_container/ingredient_slot" unique_id=1312210252]
-layout_mode = 0
-offset_left = -10.0
-offset_top = -10.0
-offset_right = 73.0
-offset_bottom = 73.0
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/ingredients_container/ingredient_slot" unique_id=1326809994]
-visible = false
-layout_mode = 0
-offset_right = 63.0
-offset_bottom = 72.0
-texture = ExtResource("3_4m0i2")
-
-[node name="ingredient_slot2" type="Panel" parent="Panel/ingredients_container" unique_id=483247573]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 64)
-offset_left = 465.0
-offset_top = 299.0
-offset_right = 529.0
-offset_bottom = 363.0
-script = ExtResource("2_euycs")
+[node name="ingredients_slot2" parent="Panel/ingredients_container" unique_id=1060195443 instance=ExtResource("3_lceks")]
+offset_left = 633.0
+offset_top = 59.0
+offset_right = 720.0
+offset_bottom = 147.0
 container_type = "brewing"
 slot_index = 1
 
-[node name="icon" type="TextureRect" parent="Panel/ingredients_container/ingredient_slot2" unique_id=713304687]
-layout_mode = 0
-offset_left = -12.0
-offset_top = -9.0
-offset_right = 67.0
-offset_bottom = 70.0
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/ingredients_container/ingredient_slot2" unique_id=439562355]
-visible = false
-layout_mode = 0
-offset_right = 63.0
-offset_bottom = 72.0
-texture = ExtResource("3_4m0i2")
-
-[node name="ingredient_slot3" type="Panel" parent="Panel/ingredients_container" unique_id=14325488]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 64)
-offset_left = 879.0
-offset_top = 380.0
-offset_right = 943.0
-offset_bottom = 444.0
-script = ExtResource("2_euycs")
+[node name="ingredients_slot3" parent="Panel/ingredients_container" unique_id=517380230 instance=ExtResource("3_lceks")]
+offset_left = 865.0
+offset_top = 369.0
+offset_right = 952.0
+offset_bottom = 457.0
 container_type = "brewing"
 slot_index = 2
-
-[node name="icon" type="TextureRect" parent="Panel/ingredients_container/ingredient_slot3" unique_id=167200773]
-layout_mode = 0
-offset_left = -10.0
-offset_top = -8.0
-offset_right = 72.30645
-offset_bottom = 73.0
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/ingredients_container/ingredient_slot3" unique_id=1921459673]
-visible = false
-layout_mode = 0
-offset_right = 63.0
-offset_bottom = 72.0
-texture = ExtResource("3_4m0i2")
 
 [node name="yeild_container" type="Node2D" parent="Panel" unique_id=1533507354]
 position = Vector2(5, -102)
 
-[node name="yield_slot" type="Panel" parent="Panel/yeild_container" unique_id=295290123]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 64)
-offset_left = 874.0
-offset_top = 578.0
-offset_right = 938.0
-offset_bottom = 642.0
-script = ExtResource("2_euycs")
+[node name="yield_slot" parent="Panel/yeild_container" unique_id=1861668516 instance=ExtResource("3_lceks")]
+offset_left = 861.0
+offset_top = 469.0
+offset_right = 948.0
+offset_bottom = 557.0
 container_type = "brewing_result"
-slot_index = 0
-
-[node name="icon" type="TextureRect" parent="Panel/yeild_container/yield_slot" unique_id=985370983]
-layout_mode = 0
-offset_left = -10.0
-offset_top = -8.0
-offset_right = 72.30645
-offset_bottom = 73.0
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/yeild_container/yield_slot" unique_id=336964362]
-visible = false
-layout_mode = 0
-offset_right = 63.0
-offset_bottom = 72.0
-texture = ExtResource("3_4m0i2")
 
 [node name="brew_button" type="Button" parent="Panel" unique_id=941772364]
 layout_mode = 0
@@ -252,240 +181,42 @@ offset_left = 62.0
 offset_top = -93.0
 offset_right = 144.0
 offset_bottom = 704.0
-theme_override_constants/separation = 7
+theme_override_constants/separation = 1
 
-[node name="inv_slot" type="Panel" parent="Panel/inventory/VBoxContainer" unique_id=482976975]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 82)
+[node name="item_slot" parent="Panel/inventory/VBoxContainer" unique_id=1184672801 instance=ExtResource("3_lceks")]
 layout_mode = 2
-script = ExtResource("2_euycs")
 container_type = "brewing_inv"
-slot_index = 0
 
-[node name="icon" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot" unique_id=968666075]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot" unique_id=976043251]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_4m0i2")
-
-[node name="inv_slot2" type="Panel" parent="Panel/inventory/VBoxContainer" unique_id=626142517]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 82)
+[node name="item_slot2" parent="Panel/inventory/VBoxContainer" unique_id=179058590 instance=ExtResource("3_lceks")]
 layout_mode = 2
-script = ExtResource("2_euycs")
 container_type = "brewing_inv"
-slot_index = 0
 
-[node name="icon" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot2" unique_id=1419489474]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot2" unique_id=1336853035]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_4m0i2")
-
-[node name="inv_slot3" type="Panel" parent="Panel/inventory/VBoxContainer" unique_id=713825952]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 82)
+[node name="item_slot3" parent="Panel/inventory/VBoxContainer" unique_id=978176376 instance=ExtResource("3_lceks")]
 layout_mode = 2
-script = ExtResource("2_euycs")
 container_type = "brewing_inv"
-slot_index = 0
 
-[node name="icon" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot3" unique_id=229407336]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot3" unique_id=579574050]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_4m0i2")
-
-[node name="inv_slot4" type="Panel" parent="Panel/inventory/VBoxContainer" unique_id=1627680126]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 82)
+[node name="item_slot4" parent="Panel/inventory/VBoxContainer" unique_id=1351317784 instance=ExtResource("3_lceks")]
 layout_mode = 2
-script = ExtResource("2_euycs")
 container_type = "brewing_inv"
-slot_index = 0
 
-[node name="icon" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot4" unique_id=1881429391]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot4" unique_id=1188061242]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_4m0i2")
-
-[node name="inv_slot5" type="Panel" parent="Panel/inventory/VBoxContainer" unique_id=1987987972]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 82)
+[node name="item_slot5" parent="Panel/inventory/VBoxContainer" unique_id=187742733 instance=ExtResource("3_lceks")]
 layout_mode = 2
-script = ExtResource("2_euycs")
 container_type = "brewing_inv"
-slot_index = 0
 
-[node name="icon" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot5" unique_id=652904575]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot5" unique_id=2020036502]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_4m0i2")
-
-[node name="inv_slot6" type="Panel" parent="Panel/inventory/VBoxContainer" unique_id=2032420114]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 82)
+[node name="item_slot6" parent="Panel/inventory/VBoxContainer" unique_id=355730551 instance=ExtResource("3_lceks")]
 layout_mode = 2
-script = ExtResource("2_euycs")
 container_type = "brewing_inv"
-slot_index = 0
 
-[node name="icon" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot6" unique_id=319057898]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot6" unique_id=1670839723]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_4m0i2")
-
-[node name="inv_slot7" type="Panel" parent="Panel/inventory/VBoxContainer" unique_id=1095197112]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 82)
+[node name="item_slot7" parent="Panel/inventory/VBoxContainer" unique_id=974582308 instance=ExtResource("3_lceks")]
 layout_mode = 2
-script = ExtResource("2_euycs")
 container_type = "brewing_inv"
-slot_index = 0
 
-[node name="icon" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot7" unique_id=979855233]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot7" unique_id=1790570033]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_4m0i2")
-
-[node name="inv_slot8" type="Panel" parent="Panel/inventory/VBoxContainer" unique_id=208177310]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 82)
+[node name="item_slot8" parent="Panel/inventory/VBoxContainer" unique_id=30128555 instance=ExtResource("3_lceks")]
 layout_mode = 2
-script = ExtResource("2_euycs")
 container_type = "brewing_inv"
-slot_index = 0
 
-[node name="icon" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot8" unique_id=639944125]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot8" unique_id=555214861]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_4m0i2")
-
-[node name="inv_slot9" type="Panel" parent="Panel/inventory/VBoxContainer" unique_id=273398138]
-self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(64, 82)
+[node name="item_slot9" parent="Panel/inventory/VBoxContainer" unique_id=706338400 instance=ExtResource("3_lceks")]
 layout_mode = 2
-script = ExtResource("2_euycs")
 container_type = "brewing_inv"
-slot_index = 0
-
-[node name="icon" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot9" unique_id=1393456140]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="hover_sprite" type="TextureRect" parent="Panel/inventory/VBoxContainer/inv_slot9" unique_id=769823611]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_4m0i2")
 
 [connection signal="pressed" from="Panel/flame_button" to="." method="_on_flame_button_pressed"]

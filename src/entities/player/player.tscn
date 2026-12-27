@@ -4,7 +4,6 @@
 [ext_resource type="Texture2D" uid="uid://8nd5hnkjpubx" path="res://assets/entities/idle.png" id="2_hg6s5"]
 [ext_resource type="Texture2D" uid="uid://edfe8xsufhla" path="res://assets/entities/player_spritesheet.png" id="3_8t03j"]
 [ext_resource type="Script" uid="uid://btaq5h4vlkwrl" path="res://src/ui/ui_manager.gd" id="4_kc3pt"]
-[ext_resource type="Script" uid="uid://l6gnhxeie2w" path="res://src/ui/item_slot.gd" id="5_hg6s5"]
 [ext_resource type="Texture2D" uid="uid://fmistktattrj" path="res://assets/ui/notebook/skills_notebook.png" id="6_lqdhu"]
 [ext_resource type="Texture2D" uid="uid://b5hy6iug6lul3" path="res://assets/ui/heart.png" id="8_ebec5"]
 [ext_resource type="Texture2D" uid="uid://dy24pmegbitlo" path="res://assets/ui/skillIcons/brewingIcon.png" id="8_p2qdy"]
@@ -14,12 +13,12 @@
 [ext_resource type="Texture2D" uid="uid://cb2t7i2uy8dut" path="res://assets/ui/notebook/inventory_notebook.png" id="11_t8d2k"]
 [ext_resource type="PackedScene" uid="uid://ek1s8kcdc4wo" path="res://src/ui/hotbar.tscn" id="12_3c4mh"]
 [ext_resource type="Texture2D" uid="uid://cjfp6iketi58" path="res://assets/ui/notebook/turn_back_button_pressed.png" id="12_5qgjf"]
-[ext_resource type="Texture2D" uid="uid://sbj0brnsmgrn" path="res://assets/ui/hover_sprite.png" id="12_ebec5"]
 [ext_resource type="FontFile" uid="uid://cr5g1xc8awllf" path="res://assets/fonts/Pixel Game.otf" id="12_p2qdy"]
 [ext_resource type="Script" uid="uid://dbm7b3y5uh5ni" path="res://src/ui/inventory.gd" id="12_yllr7"]
 [ext_resource type="Texture2D" uid="uid://d305awfes2y5g" path="res://assets/ui/notebook/turn_back_button_hovered.png" id="13_fjj3i"]
 [ext_resource type="Texture2D" uid="uid://ctmi2c2cr2yve" path="res://assets/ui/notebook/turn_page_button.png" id="16_a31ob"]
 [ext_resource type="Texture2D" uid="uid://c4b2i7mdsvkx5" path="res://assets/ui/notebook/turn_page_button_pressed.png" id="17_5qgjf"]
+[ext_resource type="PackedScene" uid="uid://bhlslod2p57yn" path="res://src/ui/item_slot.tscn" id="17_fjj3i"]
 [ext_resource type="Texture2D" uid="uid://x8hvjrp70uu0" path="res://assets/ui/notebook/turn_page_button_hovered.png" id="18_fjj3i"]
 [ext_resource type="PackedScene" uid="uid://d3ojrttmko6e7" path="res://src/ui/menus/skill_tree.tscn" id="21_fjj3i"]
 [ext_resource type="PackedScene" uid="uid://bncbcm7p58c86" path="res://src/ui/item_tooltip.tscn" id="23_3d0mj"]
@@ -560,392 +559,32 @@ theme_override_constants/v_separation = 42
 columns = 3
 script = ExtResource("12_yllr7")
 
-[node name="item_slot" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1591176059 node_paths=PackedStringArray("tooltip")]
-self_modulate = Color(1, 1, 1, 0.27450982)
-custom_minimum_size = Vector2(87, 88)
+[node name="item_slot" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=127676792 instance=ExtResource("17_fjj3i")]
 layout_mode = 2
-script = ExtResource("5_hg6s5")
-slot_index = 0
-tooltip = NodePath("../../../../ItemTooltip")
 
-[node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot" unique_id=1304965243]
-texture_filter = 1
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 2
-
-[node name="hover_sprite" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot" unique_id=605839483]
-visible = false
-texture_filter = 1
-custom_minimum_size = Vector2(54, 51)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("12_ebec5")
-expand_mode = 1
-
-[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot" unique_id=491802498]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 4.0
-offset_right = 24.0
-offset_bottom = 27.0
-theme_override_fonts/font = ExtResource("12_p2qdy")
-theme_override_font_sizes/font_size = 22
-text = "0"
-
-[node name="item_slot2" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1542478168 node_paths=PackedStringArray("tooltip")]
-self_modulate = Color(1, 1, 1, 0.27450982)
-custom_minimum_size = Vector2(87, 88)
+[node name="item_slot2" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1431513973 instance=ExtResource("17_fjj3i")]
 layout_mode = 2
-script = ExtResource("5_hg6s5")
-slot_index = 1
-tooltip = NodePath("../../../../ItemTooltip")
 
-[node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot2" unique_id=283825232]
-texture_filter = 1
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 2
-
-[node name="hover_sprite" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot2" unique_id=1576410405]
-visible = false
-texture_filter = 1
-custom_minimum_size = Vector2(54, 51)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("12_ebec5")
-expand_mode = 1
-
-[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot2" unique_id=995181038]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 4.0
-offset_right = 24.0
-offset_bottom = 27.0
-theme_override_fonts/font = ExtResource("12_p2qdy")
-theme_override_font_sizes/font_size = 22
-text = "0"
-
-[node name="item_slot3" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=820120319 node_paths=PackedStringArray("tooltip")]
-self_modulate = Color(1, 1, 1, 0.27450982)
-custom_minimum_size = Vector2(87, 88)
+[node name="item_slot3" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=730246975 instance=ExtResource("17_fjj3i")]
 layout_mode = 2
-script = ExtResource("5_hg6s5")
-slot_index = 2
-tooltip = NodePath("../../../../ItemTooltip")
 
-[node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot3" unique_id=1031705166]
-texture_filter = 1
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 2
-
-[node name="hover_sprite" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot3" unique_id=219843534]
-visible = false
-texture_filter = 1
-custom_minimum_size = Vector2(54, 51)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("12_ebec5")
-expand_mode = 1
-
-[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot3" unique_id=578239695]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 4.0
-offset_right = 24.0
-offset_bottom = 27.0
-theme_override_fonts/font = ExtResource("12_p2qdy")
-theme_override_font_sizes/font_size = 22
-text = "0"
-
-[node name="item_slot4" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1712741286 node_paths=PackedStringArray("tooltip")]
-self_modulate = Color(1, 1, 1, 0.27450982)
-custom_minimum_size = Vector2(87, 88)
+[node name="item_slot4" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1000267264 instance=ExtResource("17_fjj3i")]
 layout_mode = 2
-script = ExtResource("5_hg6s5")
-slot_index = 3
-tooltip = NodePath("../../../../ItemTooltip")
 
-[node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot4" unique_id=1122843554]
-texture_filter = 1
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 2
-
-[node name="hover_sprite" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot4" unique_id=1549311944]
-visible = false
-texture_filter = 1
-custom_minimum_size = Vector2(54, 51)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("12_ebec5")
-expand_mode = 1
-
-[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot4" unique_id=249930911]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 4.0
-offset_right = 24.0
-offset_bottom = 27.0
-theme_override_fonts/font = ExtResource("12_p2qdy")
-theme_override_font_sizes/font_size = 22
-text = "0"
-
-[node name="item_slot5" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1023734546 node_paths=PackedStringArray("tooltip")]
-self_modulate = Color(1, 1, 1, 0.27450982)
-custom_minimum_size = Vector2(87, 88)
+[node name="item_slot5" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=872616687 instance=ExtResource("17_fjj3i")]
 layout_mode = 2
-script = ExtResource("5_hg6s5")
-slot_index = 4
-tooltip = NodePath("../../../../ItemTooltip")
 
-[node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot5" unique_id=1731568845]
-texture_filter = 1
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 2
-
-[node name="hover_sprite" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot5" unique_id=1909086310]
-visible = false
-texture_filter = 1
-custom_minimum_size = Vector2(54, 51)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("12_ebec5")
-expand_mode = 1
-
-[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot5" unique_id=1738879729]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 4.0
-offset_right = 24.0
-offset_bottom = 27.0
-theme_override_fonts/font = ExtResource("12_p2qdy")
-theme_override_font_sizes/font_size = 22
-text = "0"
-
-[node name="item_slot6" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1531857010 node_paths=PackedStringArray("tooltip")]
-self_modulate = Color(1, 1, 1, 0.27450982)
-custom_minimum_size = Vector2(87, 88)
+[node name="item_slot6" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1727898972 instance=ExtResource("17_fjj3i")]
 layout_mode = 2
-script = ExtResource("5_hg6s5")
-slot_index = 5
-tooltip = NodePath("../../../../ItemTooltip")
 
-[node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot6" unique_id=353923126]
-texture_filter = 1
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 2
-
-[node name="hover_sprite" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot6" unique_id=1109524706]
-visible = false
-texture_filter = 1
-custom_minimum_size = Vector2(54, 51)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("12_ebec5")
-expand_mode = 1
-
-[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot6" unique_id=1099444742]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 4.0
-offset_right = 24.0
-offset_bottom = 27.0
-theme_override_fonts/font = ExtResource("12_p2qdy")
-theme_override_font_sizes/font_size = 22
-text = "0"
-
-[node name="item_slot7" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1243689147 node_paths=PackedStringArray("tooltip")]
-self_modulate = Color(1, 1, 1, 0.27450982)
-custom_minimum_size = Vector2(87, 88)
+[node name="item_slot7" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1817407709 instance=ExtResource("17_fjj3i")]
 layout_mode = 2
-script = ExtResource("5_hg6s5")
-slot_index = 6
-tooltip = NodePath("../../../../ItemTooltip")
 
-[node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot7" unique_id=1737973896]
-texture_filter = 1
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 2
-
-[node name="hover_sprite" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot7" unique_id=444952046]
-visible = false
-texture_filter = 1
-custom_minimum_size = Vector2(54, 51)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("12_ebec5")
-expand_mode = 1
-
-[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot7" unique_id=1707068636]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 4.0
-offset_right = 24.0
-offset_bottom = 27.0
-theme_override_fonts/font = ExtResource("12_p2qdy")
-theme_override_font_sizes/font_size = 22
-text = "0"
-
-[node name="item_slot8" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=2113873614 node_paths=PackedStringArray("tooltip")]
-self_modulate = Color(1, 1, 1, 0.27450982)
-custom_minimum_size = Vector2(87, 88)
+[node name="item_slot8" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=914496949 instance=ExtResource("17_fjj3i")]
 layout_mode = 2
-script = ExtResource("5_hg6s5")
-slot_index = 7
-tooltip = NodePath("../../../../ItemTooltip")
 
-[node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot8" unique_id=952452444]
-texture_filter = 1
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 2
-
-[node name="hover_sprite" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot8" unique_id=1228020279]
-visible = false
-texture_filter = 1
-custom_minimum_size = Vector2(54, 51)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("12_ebec5")
-expand_mode = 1
-
-[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot8" unique_id=900748427]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 4.0
-offset_right = 24.0
-offset_bottom = 27.0
-theme_override_fonts/font = ExtResource("12_p2qdy")
-theme_override_font_sizes/font_size = 22
-text = "0"
-
-[node name="item_slot9" type="Panel" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1821830100 node_paths=PackedStringArray("tooltip")]
-self_modulate = Color(1, 1, 1, 0.27450982)
-custom_minimum_size = Vector2(87, 88)
+[node name="item_slot9" parent="CanvasLayer/notebook/inventory_page/GridContainer" unique_id=1435648927 instance=ExtResource("17_fjj3i")]
 layout_mode = 2
-script = ExtResource("5_hg6s5")
-slot_index = 8
-tooltip = NodePath("../../../../ItemTooltip")
-
-[node name="icon" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot9" unique_id=1865058195]
-texture_filter = 1
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 2
-
-[node name="hover_sprite" type="TextureRect" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot9" unique_id=924628360]
-visible = false
-texture_filter = 1
-custom_minimum_size = Vector2(54, 51)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("12_ebec5")
-expand_mode = 1
-
-[node name="count_label" type="Label" parent="CanvasLayer/notebook/inventory_page/GridContainer/item_slot9" unique_id=903816620]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 4.0
-offset_right = 24.0
-offset_bottom = 27.0
-theme_override_fonts/font = ExtResource("12_p2qdy")
-theme_override_font_sizes/font_size = 22
-text = "0"
 
 [node name="next_button" type="TextureButton" parent="CanvasLayer/notebook/inventory_page" unique_id=457125181]
 texture_filter = 1
