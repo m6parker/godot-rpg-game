@@ -22,12 +22,15 @@ extends LocationScene
 # tileset ids
 const SOIL_TILESET_SOURCE_ID := 9
 const SOIL_ATLAS_COORDS := Vector2i(0, 4)
+const FENCE_TERRAIN_SET := 3
+const FENCE_TERRAIN_ID := 0 # index of fences terrain inside terrain set 3
 const MAX_TOOL_REACH_PIXELS := 96.0 # 32x32 tile size
 
 # growth stuff
 const STAGE_GROWTH_TIME := 5.0 # default seconds per stage
 var regrow_timers: Dictionary = {}
 var chopped_trees: Array[Vector2i] = []
+var placed_fences: Array[Vector2i] = []
 var can_interact: bool = false
 var _harvest_target: Dictionary = {}
 
@@ -77,6 +80,20 @@ func get_seedling_coords_fallback(full_coords: Vector2i) -> Vector2i:
 
 func get_crop_data_by_seed(seed_name: String) -> Variant:
 	return DataDB.get_crop_by_seed(seed_name)
+
+
+func is_fence_item(item_name: String) -> bool:
+	var n := item_name.strip_edges().to_lower()
+	return n == "fence" or n.ends_with("_fence") or n.ends_with(" fence")
+
+
+func _get_fence_neighbors(cell: Vector2i) -> Array[Vector2i]:
+	return [
+		cell + Vector2i.UP,
+		cell + Vector2i.DOWN,
+		cell + Vector2i.LEFT,
+		cell + Vector2i.RIGHT
+	]
 
 
 func on_tree_chopped(cell: Vector2i) -> void:
@@ -137,10 +154,15 @@ func _collect_extra_state() -> Dictionary:
 	for cell in chopped_trees:
 		saved_chopped_trees.append([cell.x, cell.y])
 
+	var saved_fences := []
+	for cell in placed_fences:
+		saved_fences.append([cell.x, cell.y])
+
 	return {
 		"cells": saved_cells,
 		"tilled_soil": saved_soil,
-		"chopped_trees": saved_chopped_trees
+		"chopped_trees": saved_chopped_trees,
+		"placed_fences": saved_fences
 	}
 
 
@@ -148,6 +170,7 @@ func _apply_extra_state(state: Dictionary) -> void:
 	var saved_cells: Dictionary = state.get("cells", {})
 	regrow_timers.clear()
 	chopped_trees.clear()
+	placed_fences.clear()
 	crops_tile_map_layer.clear()
 	harvestables_tile_map_layer.clear()
 
@@ -197,21 +220,40 @@ func _apply_extra_state(state: Dictionary) -> void:
 				if trees_tile_map_layer != null:
 					trees_tile_map_layer.erase_cell(cell)
 
+	var raw_fences: Variant = state.get("placed_fences", [])
+	if raw_fences is Array:
+		var restore_cells: Array[Vector2i] = []
+		for cell_arr in raw_fences:
+			if cell_arr is Array and cell_arr.size() >= 2:
+				var cell := Vector2i(int(cell_arr[0]), int(cell_arr[1]))
+				if not placed_fences.has(cell):
+					placed_fences.append(cell)
+				restore_cells.append(cell)
+		if not restore_cells.is_empty() and fences_tile_map_layer != null:
+			fences_tile_map_layer.set_cells_terrain_connect(restore_cells, FENCE_TERRAIN_SET, FENCE_TERRAIN_ID, false)
+
 
 func _dispatch_equipped_action(equipped_name: String) -> bool:
 	var target_pos := get_global_mouse_position()
-	_play_item_swing(target_pos)
 	if equipped_name == "hoe":
+		_play_item_swing(target_pos)
 		try_till()
 		return true
 	if equipped_name == "axe":
+		_play_item_swing(target_pos)
 		try_chop_tree()
 		return true
+	if is_fence_item(equipped_name):
+		_play_item_swing(target_pos)
+		try_place_fence(equipped_name)
+		return true
 	if resolve_animal_type_for_item(equipped_name) != "":
+		_play_item_swing(target_pos)
 		try_spawn_animal(equipped_name)
 		return true
 	var seed_crop = get_crop_data_by_seed(equipped_name)
 	if seed_crop != null:
+		_play_item_swing(target_pos)
 		try_plant(seed_crop)
 		return true
 	return false
@@ -344,10 +386,60 @@ func try_till() -> void:
 	Globals.increase_skill("FARMING")
 
 
+func is_valid_fence_tile(cell: Vector2i) -> bool:
+	if fences_tile_map_layer == null:
+		return false
+	if _has_tile_at(fences_tile_map_layer, cell):
+		return false
+	var blocking_layers: Array[TileMapLayer] = [
+		crops_tile_map_layer,
+		harvestables_tile_map_layer,
+		trees_tile_map_layer,
+		bushes_tile_map_layer,
+		bushes2_tile_map_layer,
+		house_tile_map_layer,
+		water_tile_map_layer,
+		water_crevices_tile_map_layer,
+		cliff_tile_map_layer,
+		cliff_edges_tile_map_layer,
+		bridge_tile_map_layer
+	]
+	for layer in blocking_layers:
+		if _has_tile_at(layer, cell):
+			return false
+	return true
+
+
+func try_place_fence(_item_name: String = "") -> bool:
+	if fences_tile_map_layer == null:
+		return false
+	var target_cell := get_hovered_tile_cell(fences_tile_map_layer)
+	if not is_cell_in_reach(target_cell, fences_tile_map_layer):
+		print("Too far to place fence!")
+		return false
+	if not is_valid_fence_tile(target_cell):
+		print("Cannot place fence here!")
+		return false
+
+	var cells_to_connect: Array[Vector2i] = [target_cell]
+	for neighbor in _get_fence_neighbors(target_cell):
+		if _has_tile_at(fences_tile_map_layer, neighbor) or placed_fences.has(neighbor):
+			cells_to_connect.append(neighbor)
+
+	fences_tile_map_layer.set_cells_terrain_connect(cells_to_connect, FENCE_TERRAIN_SET, FENCE_TERRAIN_ID, false)
+
+	if not placed_fences.has(target_cell):
+		placed_fences.append(target_cell)
+
+	Globals.remove_equipped_item(1)
+	return true
+
+
 func update_preview() -> void:
 	var equipped_name := _get_equipped_name()
 	var seed_crop_data = get_crop_data_by_seed(equipped_name)
-	if seed_crop_data == null and equipped_name != "hoe":
+	var is_fence := is_fence_item(equipped_name)
+	if seed_crop_data == null and equipped_name != "hoe" and not is_fence:
 		plant_preview.visible = false
 		return
 
@@ -355,7 +447,14 @@ func update_preview() -> void:
 	plant_preview.global_position = soil_tile_map_layer.to_global(soil_tile_map_layer.map_to_local(target_cell))
 
 	var in_reach := is_cell_in_reach(target_cell, soil_tile_map_layer)
-	var is_valid := in_reach and (is_valid_tilling_tile(target_cell) if equipped_name == "hoe" else is_valid_planting_tile(target_cell))
+	var is_valid := false
+	if in_reach:
+		if equipped_name == "hoe":
+			is_valid = is_valid_tilling_tile(target_cell)
+		elif is_fence:
+			is_valid = is_valid_fence_tile(target_cell)
+		else:
+			is_valid = is_valid_planting_tile(target_cell)
 
 	plant_preview.visible = true
 	if is_valid:
@@ -406,7 +505,7 @@ func update_harvest_highlight(_delta: float) -> void:
 		return
 
 	var equipped_name := _get_equipped_name()
-	if (equipped_name == "hoe" or get_crop_data_by_seed(equipped_name) != null) and plant_preview != null and plant_preview.visible:
+	if (equipped_name == "hoe" or is_fence_item(equipped_name) or get_crop_data_by_seed(equipped_name) != null) and plant_preview != null and plant_preview.visible:
 		harvest_highlight.visible = false
 		return
 
@@ -530,3 +629,23 @@ func roll_harvest_quality_stars() -> int:
 	if roll < three_star_chance + two_star_chance:
 		return 2
 	return 1
+	
+func on_fence_removed(cell: Vector2i) -> void:
+	placed_fences.erase(cell)
+	fence_hp.erase(cell)
+
+	if fences_tile_map_layer == null:
+		return
+
+	var remaining_neighbors: Array[Vector2i] = []
+	for neighbor in _get_fence_neighbors(cell):
+		if _has_tile_at(fences_tile_map_layer, neighbor) or placed_fences.has(neighbor):
+			remaining_neighbors.append(neighbor)
+
+	if not remaining_neighbors.is_empty():
+		fences_tile_map_layer.set_cells_terrain_connect(
+			remaining_neighbors,
+			FENCE_TERRAIN_SET,
+			FENCE_TERRAIN_ID,
+			false
+		)

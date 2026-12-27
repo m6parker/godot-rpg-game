@@ -34,5 +34,14 @@
 		"result": [
 			"blueberries_seeds"
 		]
+	},
+	{
+		"ingredients": [
+			"wood",
+			"wood",
+		],
+		"result": [
+			"fence"
+		]
 	}
 ]

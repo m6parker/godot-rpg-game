@@ -72,6 +72,12 @@
 		"type": "foraging"
 	},
 	{
+		"name": "fence",
+		"price": 1,
+		"description": "can be placed",
+		"type": "building"
+	},
+	{
 		"name": "empty_bottle",
 		"price": 1,
 		"description": "item description",

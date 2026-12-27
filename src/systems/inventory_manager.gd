@@ -22,7 +22,8 @@ func is_tool_item(item: ItemData) -> bool:
 	return DataDB.tools.has(DataDB.norm(item.item_name))
 
 func is_building_item(item: ItemData) -> bool:
-	return "wood" in _item_slug(item)
+	var n := _item_slug(item)
+	return "wood" in n or "fence" in n
 
 func item_supports_quality(item: ItemData) -> bool:
 	if item == null:

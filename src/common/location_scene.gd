@@ -13,6 +13,8 @@ const TREE_WOOD_DROP_MIN := 3
 const TREE_WOOD_DROP_MAX := 6
 const TREE_SKILL_NAME := "FORAGING"
 var tree_hp: Dictionary = {}
+const FENCE_MAX_HP := 3
+var fence_hp: Dictionary = {}
 
 # item swing animation
 const SWING_DURATION := 0.22
@@ -113,29 +115,69 @@ func _get_player_node() -> Node2D:
 		p = get_tree().get_first_node_in_group("player") as Node2D
 	return p
 
+func _get_fences_tile_map_layer() -> TileMapLayer:
+	if "fences_tile_map_layer" in self and self.fences_tile_map_layer is TileMapLayer:
+		return self.fences_tile_map_layer
+	return get_node_or_null("worldMap/fences") as TileMapLayer
+
 func try_chop_tree() -> void:
 	var trees_layer := _get_trees_tile_map_layer()
 	var player_node := _get_player_node()
-	if trees_layer == null or player_node == null:
+	if player_node == null:
 		return
 
-	var hovered_cell := trees_layer.local_to_map(trees_layer.to_local(get_global_mouse_position()))
-	var cell_center := trees_layer.to_global(trees_layer.map_to_local(hovered_cell))
+	var mouse_pos := get_global_mouse_position()
 	var max_reach := float(self.MAX_TOOL_REACH_PIXELS) if "MAX_TOOL_REACH_PIXELS" in self else 96.0
+
+	if trees_layer != null:
+		var hovered_cell := trees_layer.local_to_map(trees_layer.to_local(mouse_pos))
+		var cell_center := trees_layer.to_global(trees_layer.map_to_local(hovered_cell))
+		if trees_layer.get_cell_source_id(hovered_cell) != -1 and trees_layer.get_cell_atlas_coords(hovered_cell) != Vector2i(-1, -1):
+			if player_node.global_position.distance_to(cell_center) > max_reach:
+				print("Too far to chop!")
+				return
+
+			var current_hp := int(tree_hp.get(hovered_cell, TREE_MAX_HP)) - 1
+			if current_hp > 0:
+				tree_hp[hovered_cell] = current_hp
+				return
+
+			tree_hp.erase(hovered_cell)
+			_fell_tree(trees_layer, hovered_cell)
+			return
+
+	_try_break_fence_with_axe(player_node, mouse_pos, max_reach)
+
+func _try_break_fence_with_axe(player_node: Node2D, mouse_pos: Vector2, max_reach: float) -> void:
+	var fences_layer := _get_fences_tile_map_layer()
+	if fences_layer == null:
+		return
+
+	var fence_cell := fences_layer.local_to_map(fences_layer.to_local(mouse_pos))
+	if fences_layer.get_cell_source_id(fence_cell) == -1 or fences_layer.get_cell_atlas_coords(fence_cell) == Vector2i(-1, -1):
+		return
+
+	var cell_center := fences_layer.to_global(fences_layer.map_to_local(fence_cell))
 	if player_node.global_position.distance_to(cell_center) > max_reach:
-		print("Too far to chop!")
+		print("Too far to break fence!")
 		return
 
-	if trees_layer.get_cell_source_id(hovered_cell) == -1 or trees_layer.get_cell_atlas_coords(hovered_cell) == Vector2i(-1, -1):
-		return
-
-	var current_hp := int(tree_hp.get(hovered_cell, TREE_MAX_HP)) - 1
+	var max_hp := int(self.FENCE_MAX_HP) if "FENCE_MAX_HP" in self else TREE_MAX_HP
+	var hp_map: Dictionary = self.fence_hp if "fence_hp" in self and self.fence_hp is Dictionary else tree_hp
+	var current_hp := int(hp_map.get(fence_cell, max_hp)) - 1
 	if current_hp > 0:
-		tree_hp[hovered_cell] = current_hp
+		hp_map[fence_cell] = current_hp
 		return
 
-	tree_hp.erase(hovered_cell)
-	_fell_tree(trees_layer, hovered_cell)
+	hp_map.erase(fence_cell)
+	fences_layer.erase_cell(fence_cell)
+
+	if has_method("on_fence_removed"):
+		call("on_fence_removed", fence_cell)
+
+	var fence_item := DataDB.get_any_item("fence")
+	if fence_item != null and Globals.can_fit_item(fence_item, 1, Globals.MIN_QUALITY_STARS):
+		Globals.add_item(fence_item, 1, Globals.MIN_QUALITY_STARS)
 
 func _fell_tree(trees_layer: TileMapLayer, cell: Vector2i) -> void:
 	var wood_item := DataDB.get_any_item(TREE_WOOD_ITEM_ID)
@@ -189,7 +231,7 @@ func _collect_extra_state() -> Dictionary:
 
 # Override in subclasses to apply extra state on load
 func _apply_extra_state(_state: Dictionary) -> void:
-	pass
+	fence_hp.clear()
 
 func resolve_animal_type_for_item(item_name: String) -> String:
 	return DataDB.resolve_animal_id_for_item(item_name)
