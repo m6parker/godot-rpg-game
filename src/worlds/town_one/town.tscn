@@ -3820,6 +3820,12 @@ scale = Vector2(1.4227595, 1.1266755)
 color = Color(1, 0.8352941, 0.3882353, 1)
 texture = SubResource("GradientTexture2D_5xkvv")
 
+[node name="PointLight2D15" type="PointLight2D" parent="town_tileset/lights" unique_id=66285134]
+position = Vector2(-627.00006, -166)
+scale = Vector2(1.4227595, 1.1266755)
+color = Color(1, 0.8352941, 0.3882353, 1)
+texture = SubResource("GradientTexture2D_5xkvv")
+
 [node name="PointLight2D8" type="PointLight2D" parent="town_tileset/lights" unique_id=1227718457]
 position = Vector2(-645, -460.00003)
 scale = Vector2(1.0707555, 1.0164627)

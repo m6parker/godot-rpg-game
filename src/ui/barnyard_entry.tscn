@@ -3,15 +3,12 @@
 [ext_resource type="Script" uid="uid://bet5rcy6slek3" path="res://src/ui/barnyard_entry.gd" id="1_l30jb"]
 [ext_resource type="Texture2D" uid="uid://cqd48uf8aogb6" path="res://assets/ui/panel.png" id="2_ykg5y"]
 [ext_resource type="Texture2D" uid="uid://sbj0brnsmgrn" path="res://assets/ui/hover_sprite.png" id="3_wi8if"]
+[ext_resource type="FontFile" uid="uid://cr5g1xc8awllf" path="res://assets/fonts/Pixel Game.otf" id="4_jbvxk"]
 
-[node name="BarnyardEntry" type="Control" unique_id=2002822280]
+[node name="BarnyardEntry" type="Panel" unique_id=1227976957]
 custom_minimum_size = Vector2(128, 128)
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_right = 128.0
+offset_bottom = 128.0
 script = ExtResource("1_l30jb")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=285604923]
@@ -40,3 +37,16 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="price_label" type="Label" parent="." unique_id=2084361568]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 0
+offset_left = 3.0
+offset_top = 129.0
+offset_right = 127.0
+offset_bottom = 193.0
+theme_override_colors/font_color = Color(0.45882353, 0.41960785, 0.30980393, 1)
+theme_override_fonts/font = ExtResource("4_jbvxk")
+theme_override_font_sizes/font_size = 32
+text = "gold"
+horizontal_alignment = 1

@@ -15,6 +15,7 @@ signal selected(entry: BarnyardEntry)
 
 @onready var icon: TextureRect = $Icon
 @onready var selection_border: TextureRect = $SelectionBorder
+@onready var price_label: Label = $price_label
 
 var is_selected: bool = false:
 	set(value):
@@ -47,11 +48,17 @@ func get_display_description() -> String:
 	if item_data != null and item_data.description != "":
 		return item_data.description
 	return name
+	
+func get_display_price() -> String:
+	if item_data != null and str(item_data.price) != "":
+		return str(item_data.price) + " gold"
+	return name
 
 func _sync_visuals() -> void:
 	if icon == null:
 		return
 	icon.texture = get_preview_texture()
+	price_label.text = get_display_price()
 
 func _update_highlight() -> void:
 	if selection_border != null:
