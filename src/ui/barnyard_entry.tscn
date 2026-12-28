@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://bj7mqwbalfxkt"]
+
+[ext_resource type="Script" uid="uid://bet5rcy6slek3" path="res://src/ui/barnyard_entry.gd" id="1_l30jb"]
+[ext_resource type="Texture2D" uid="uid://cqd48uf8aogb6" path="res://assets/ui/panel.png" id="2_ykg5y"]
+[ext_resource type="Texture2D" uid="uid://sbj0brnsmgrn" path="res://assets/ui/hover_sprite.png" id="3_wi8if"]
+
+[node name="BarnyardEntry" type="Control" unique_id=2002822280]
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_l30jb")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=285604923]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_ykg5y")
+
+[node name="SelectionBorder" type="TextureRect" parent="." unique_id=838385819]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_wi8if")
+
+[node name="Icon" type="TextureRect" parent="." unique_id=988371635]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

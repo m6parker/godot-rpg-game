@@ -1,0 +1,124 @@
+[gd_scene format=3 uid="uid://cj4w75g3c8e31"]
+
+[ext_resource type="Script" uid="uid://d2ju45hm5i0st" path="res://src/ui/menus/barnyard_menu.gd" id="1_egk40"]
+[ext_resource type="Texture2D" uid="uid://o3eb536rd0gh" path="res://assets/ui/notebook_empty.png" id="2_my27f"]
+[ext_resource type="Texture2D" uid="uid://cqd48uf8aogb6" path="res://assets/ui/panel.png" id="3_egk40"]
+[ext_resource type="Texture2D" uid="uid://cb3f6a261l2ua" path="res://assets/entities/farm_animals/suffolk_sheep.png" id="4_4xly3"]
+[ext_resource type="FontFile" uid="uid://cr5g1xc8awllf" path="res://assets/fonts/Pixel Game.otf" id="5_0iatw"]
+[ext_resource type="Texture2D" uid="uid://xeunoxa3xk0j" path="res://assets/ui/store_ui/buy_button.png" id="6_4xly3"]
+[ext_resource type="Texture2D" uid="uid://syq61m4evxdh" path="res://assets/ui/store_ui/buy_button_pressed.png" id="7_0iatw"]
+[ext_resource type="Texture2D" uid="uid://dnhqhwlis61g6" path="res://assets/ui/store_ui/buy_button_hovered.png" id="8_rvm23"]
+
+[node name="barnyard_menu" type="CanvasLayer" unique_id=1686990860]
+script = ExtResource("1_egk40")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1586470193]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -727.12494
+offset_top = -415.5
+offset_right = 727.125
+offset_bottom = 415.50006
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_my27f")
+
+[node name="background2" type="NinePatchRect" parent="TextureRect" unique_id=1717970795]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 85.12494
+offset_top = 96.50001
+offset_right = -1257.3251
+offset_bottom = -641.30005
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(5, 5)
+texture = ExtResource("3_egk40")
+patch_margin_left = 5
+patch_margin_top = 5
+patch_margin_right = 5
+patch_margin_bottom = 5
+
+[node name="photo_container" type="TextureRect" parent="TextureRect/background2" unique_id=1591591468]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -53.1
+offset_top = -44.0
+offset_right = 53.1
+offset_bottom = 44.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_4xly3")
+
+[node name="Label" type="Label" parent="TextureRect" unique_id=1592897498]
+layout_mode = 0
+offset_left = 988.12494
+offset_top = 82.5
+offset_right = 1180.125
+offset_bottom = 134.5
+theme_override_colors/font_color = Color(0.45882353, 0.41960785, 0.30980393, 1)
+theme_override_fonts/font = ExtResource("5_0iatw")
+theme_override_font_sizes/font_size = 50
+text = "barnyard"
+
+[node name="animal_type_label" type="Label" parent="TextureRect" unique_id=315947099]
+layout_mode = 0
+offset_left = 114.12494
+offset_top = 602.5
+offset_right = 306.125
+offset_bottom = 654.5
+theme_override_colors/font_color = Color(0.45882353, 0.41960785, 0.30980393, 1)
+theme_override_fonts/font = ExtResource("5_0iatw")
+theme_override_font_sizes/font_size = 50
+text = "name"
+
+[node name="animal_desc_label" type="Label" parent="TextureRect" unique_id=482498594]
+layout_mode = 0
+offset_left = 115.12494
+offset_top = 662.5
+offset_right = 355.12494
+offset_bottom = 714.5
+theme_override_colors/font_color = Color(0.45882353, 0.41960785, 0.30980393, 1)
+theme_override_fonts/font = ExtResource("5_0iatw")
+theme_override_font_sizes/font_size = 50
+text = "descriptiuon"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="TextureRect" unique_id=977396982]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 864.12494
+offset_top = 165.5
+offset_right = -132.125
+offset_bottom = -141.50006
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="GridContainer" parent="TextureRect/ScrollContainer" unique_id=1806613005]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 35
+theme_override_constants/v_separation = 35
+columns = 3
+
+[node name="buy_button" type="TextureButton" parent="." unique_id=1881812778]
+offset_left = 764.0
+offset_top = 721.0
+offset_right = 790.0
+offset_bottom = 738.0
+scale = Vector2(3, 3)
+texture_normal = ExtResource("6_4xly3")
+texture_pressed = ExtResource("7_0iatw")
+texture_hover = ExtResource("8_rvm23")
+
+[connection signal="pressed" from="buy_button" to="." method="_on_buy_button_pressed"]
