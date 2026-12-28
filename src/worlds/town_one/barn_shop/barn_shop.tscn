@@ -14,7 +14,6 @@
 [ext_resource type="Texture2D" uid="uid://edfe8xsufhla" path="res://assets/entities/player_spritesheet.png" id="11_il2g2"]
 [ext_resource type="PackedScene" uid="uid://cj4w75g3c8e31" path="res://src/ui/menus/barnyard_menu.tscn" id="14_0tpqm"]
 [ext_resource type="PackedScene" uid="uid://b4ciugworifh5" path="res://src/entities/npc/animal.tscn" id="14_gkhfk"]
-[ext_resource type="Script" uid="uid://d2ju45hm5i0st" path="res://src/ui/menus/barnyard_menu.gd" id="15_0tpqm"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tr56k"]
 texture = ExtResource("1_8datj")
@@ -490,6 +489,5 @@ position = Vector2(397, 176)
 animal_id = "chicken"
 
 [node name="barnyard_menu" parent="." unique_id=1686990860 instance=ExtResource("14_0tpqm")]
-script = ExtResource("15_0tpqm")
 
 [connection signal="body_entered" from="door" to="door" method="_on_body_entered"]

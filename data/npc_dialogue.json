@@ -9,5 +9,9 @@
 	"farm_merchant": [
 		"welcome to my farm shop",
 		"i have seeds to sell"
+	],
+	"barn_merchant": [
+		"welcome to my barn",
+		"i have livestock to sell"
 	]
 }

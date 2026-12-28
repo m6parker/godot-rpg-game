@@ -12,5 +12,12 @@
 	"can_wander": false,
 	"use_dialogue": true,
 	"shop_categories": ["farming"]
+  },
+  {
+	"id": "barn_merchant",
+	"name": "Barn Merchant",
+	"can_wander": false,
+	"use_dialogue": true,
+	"shop_categories": ["farming"]
   }
 ]
