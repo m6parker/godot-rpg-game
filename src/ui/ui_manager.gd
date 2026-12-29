@@ -12,56 +12,88 @@ extends CanvasLayer
 @onready var brewing_info: Panel = $notebook/skills_page/brewing_info
 @onready var farming_info: Panel = $notebook/skills_page/farming_info
 
-#gold
+# gold
 @onready var gold_label: Label = $notebook/inventory_page/gold/gold_label
 @onready var gold_count_label: Label = $notebook/inventory_page/gold/gold_count_label
 
-#body
+# body
 @onready var brain_slot: TextureRect = $notebook/inventory_page/VBoxContainer/brain_slot
-@onready var heart_slot: TextureRect = $notebook/inventory_page/VBoxContainer/heart_icon
-@onready var skeletal_slot: TextureRect = $notebook/inventory_page/VBoxContainer/skeletal_icon
+@onready var heart_slot: TextureRect = $notebook/inventory_page/VBoxContainer/heart_slot
+@onready var skeletal_slot: TextureRect = $notebook/inventory_page/VBoxContainer/skeletal_slot
+@onready var flesh_slot: TextureRect = $notebook/inventory_page/VBoxContainer/flesh_slot
 @onready var brain_icon: TextureRect = $notebook/inventory_page/VBoxContainer/brain_slot/brain_icon
 @onready var heart_icon: TextureRect = $notebook/inventory_page/VBoxContainer/heart_icon/heart_icon
 @onready var skeletal_icon: TextureRect = $notebook/inventory_page/VBoxContainer/skeletal_icon/skeletal_icon
+@onready var flesh_icon: TextureRect = $notebook/inventory_page/VBoxContainer/flesh_slot/flesh_icon
 
-#health hearts
+# health hearts
 @onready var heart1: TextureRect = $health_stats/HBoxContainer/heart1
 @onready var heart2: TextureRect = $health_stats/HBoxContainer/heart2
 @onready var heart3: TextureRect = $health_stats/HBoxContainer/heart3
+const HEART_FULL: Texture2D = preload("res://assets/ui/heart.png")
+const HEART_EMPTY: Texture2D = preload("res://assets/ui/heart_empty.png")
 
 @onready var notification_scene: PackedScene = preload("res://src/ui/skill_notification.tscn")
 @onready var craft_station_scene: PackedScene = preload("res://src/ui/menus/crafting_menu.tscn")
 @onready var brewing_station_scene: PackedScene = preload("res://src/ui/menus/brewing_menu.tscn")
 @onready var pause_menu_scene: PackedScene = preload("res://src/ui/menus/pause_menu.tscn")
+@onready var death_screen_scene: PackedScene = preload("res://src/ui/menus/death_screen.tscn") # verify path
 
 var craft_instance: Control = null
 var brew_instance: Control = null
 var pause_instance: Control = null
+var death_instance: Control = null
 
 
 func _ready() -> void:
 	player_name_label.text = Globals.player_name
 	Globals.gold_changed.connect(update_gold_ui)
 	Globals.skill_updated.connect(update_skills_notebook)
+	Globals.health_changed.connect(update_hearts_ui)
+	Globals.player_died.connect(show_death_screen)
 	update_gold_ui()
 	update_skills_notebook()
+	update_hearts_ui(
+		int(Globals.playerStats.get("health", 0)),
+		int(Globals.playerStats.get("max_health", 100))
+	)
 
 
-# check if movement shoulf be blocked  
+func update_hearts_ui(current_health: int, max_health: int) -> void:
+	var hearts := [heart1, heart2, heart3]
+	var heart_count := hearts.size()
+	if max_health <= 0 or current_health <= 0:
+		for h in hearts:
+			h.texture = HEART_EMPTY
+		return
+
+	# 100% = 3, 67 = 3, 66 = 2, 34 = 2, 33 = 1
+	var filled_hearts := clampi(
+		ceili((float(current_health) / float(max_health)) * heart_count),
+		0,
+		heart_count
+	)
+
+	for i in range(heart_count):
+		hearts[i].texture = HEART_FULL if i < filled_hearts else HEART_EMPTY
+
+
+# check if movement should be blocked
 func is_any_menu_open() -> bool:
-	var craft_open = craft_instance and craft_instance.visible
-	var brew_open = brew_instance and brew_instance.visible
-	var pause_open = pause_instance and pause_instance.visible
-	return notebook.visible or inventory.visible or craft_open or brew_open or pause_open
+	var craft_open := craft_instance != null and craft_instance.visible
+	var brew_open := brew_instance != null and brew_instance.visible
+	var pause_open := pause_instance != null and pause_instance.visible
+	var death_open := death_instance != null and death_instance.visible
+	return notebook.visible or inventory.visible or craft_open or brew_open or pause_open or death_open
 
 
 func update_gold_ui(new_amount: int = -1) -> void:
-	var current_gold = new_amount if new_amount != -1 else Globals.playerStats["gold"]
-	gold_count_label.text = "gold: " + str(current_gold)
+	var current_gold := new_amount if new_amount != -1 else int(Globals.playerStats.get("gold", 0))
+	gold_count_label.text = str(current_gold)
 
 
 func show_notification(text: String) -> void:
-	var instance = notification_scene.instantiate()
+	var instance := notification_scene.instantiate()
 	instance.get_node("Panel/description").text = text
 	notification_container.add_child(instance)
 
@@ -73,6 +105,43 @@ func update_skills_notebook() -> void:
 
 
 # ---------------- ui toggling ------------------------------
+
+func show_death_screen() -> void:
+	if death_instance == null:
+		death_instance = death_screen_scene.instantiate() as Control
+		add_child(death_instance)
+		if death_instance.has_signal("respawn_requested") and not death_instance.respawn_requested.is_connected(_on_death_respawn_requested):
+			death_instance.respawn_requested.connect(_on_death_respawn_requested)
+		if death_instance.has_signal("main_menu_requested") and not death_instance.main_menu_requested.is_connected(_on_death_main_menu_requested):
+			death_instance.main_menu_requested.connect(_on_death_main_menu_requested)
+
+	_close_stations()
+	notebook.visible = false
+	inventory.visible = false
+	skill_tree.visible = false
+
+	Globals.game_paused = true
+	get_tree().paused = true
+	if death_instance.has_method("show_screen"):
+		death_instance.show_screen()
+	else:
+		death_instance.visible = true
+
+
+func _on_death_respawn_requested() -> void:
+	var world_path := "res://src/worlds/forest/" + Globals.world + ".tscn"
+	if ResourceLoader.exists(world_path):
+		get_tree().change_scene_to_file(world_path)
+	else:
+		get_tree().reload_current_scene()
+
+func _on_death_main_menu_requested() -> void:
+	var menu_path: String = "res://src/ui/menus/main_menu.tscn"
+	if death_instance != null and "main_menu_scene_path" in death_instance:
+		menu_path = str(death_instance.get("main_menu_scene_path"))
+	if ResourceLoader.exists(menu_path):
+		get_tree().change_scene_to_file(menu_path)
+
 
 func set_pause_menu(paused: bool) -> void:
 	if pause_instance == null:
@@ -107,15 +176,16 @@ func toggle_inventory() -> void:
 	else:
 		inventory.visible = false
 		_close_stations()
-		
+
+
 func toggle_skill_tree() -> void:
 	if not skill_tree.visible:
 		skill_tree.visible = true
 	else:
 		skill_tree.visible = false
 	_close_stations()
-		
-		
+
+
 func _close_stations() -> void:
 	if craft_instance:
 		craft_instance.hide()
@@ -133,12 +203,13 @@ func _toggle_station_instance(instance: Control, scene: PackedScene) -> Control:
 	else:
 		instance.visible = !instance.visible
 	return instance
-	
+
+
 func toggle_craft_station() -> void:
 	craft_instance = _toggle_station_instance(craft_instance, craft_station_scene)
 	Globals.crafting_open = craft_instance.visible
 	inventory.visible = craft_instance.visible
-	
+
 	if Globals.crafting_open and brew_instance:
 		brew_instance.hide()
 		Globals.brewing_open = false
@@ -147,18 +218,16 @@ func toggle_craft_station() -> void:
 func toggle_brew_station() -> void:
 	brew_instance = _toggle_station_instance(brew_instance, brewing_station_scene)
 	Globals.brewing_open = brew_instance.visible
-	
-	#inventory.visible = brew_instance.visible
 	inventory.visible = false
 
 	if Globals.brewing_open:
 		if craft_instance:
 			craft_instance.hide()
 			Globals.crafting_open = false
-		
-		# Forces the freshly opened brewing window to synchronize visual data instantly
+
 		if brew_instance.has_method("update_brewing_inventory_ui"):
 			brew_instance.update_brewing_inventory_ui()
+
 
 func _on_back_button_pressed() -> void:
 	toggle_inventory()
@@ -166,27 +235,30 @@ func _on_back_button_pressed() -> void:
 
 func _on_next_button_pressed() -> void:
 	toggle_notebook()
-	
+
 
 func _on_foraging_skill_button_pressed() -> void:
-	foraging_info.visible =true
+	foraging_info.visible = true
 	farming_info.visible = false
 	brewing_info.visible = false
 
+
 func _on_brewing_skill_button_pressed() -> void:
 	brewing_info.visible = true
-	foraging_info.visible =false
+	foraging_info.visible = false
 	farming_info.visible = false
 
 
 func _on_farming_skill_button_pressed() -> void:
 	farming_info.visible = true
-	foraging_info.visible =false
+	foraging_info.visible = false
 	brewing_info.visible = false
+
 
 func _on_shop_item_buy(item: ItemData) -> void:
 	var label := item.item_name if item != null and item.item_name != "" else "item"
 	show_notification("+1 " + label)
+
 
 func _on_shop_item_purchase_failed(reason: String) -> void:
 	show_notification(reason)

@@ -18,6 +18,7 @@ var _walk_swing_time: float = 0.0
 func _ready() -> void:
 	$CollectionArea.area_entered.connect(_on_item_collected)
 	Globals.skill_increased.connect(_on_skill_increased)
+	Globals.player_died.connect(_on_player_died)
 	_ensure_tool_behind_sprite()
 	if held_tool_sprite:
 		held_tool_sprite.visible = false
@@ -28,6 +29,9 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	_sync_held_tool()
 	_update_hand_facing(_delta)
+
+func _on_player_died() -> void:
+	print("you died!")
 
 func _ensure_tool_behind_sprite() -> void:
 	if hand_anchor == null or animated_sprite == null:

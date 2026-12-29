@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://qx8dor5kbb6l" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame9.png" id="19_3faf4"]
 [ext_resource type="PackedScene" uid="uid://dgm60ry1y64s7" path="res://src/ui/menus/pause_menu.tscn" id="20_f204y"]
 [ext_resource type="Texture2D" uid="uid://c7bvbmgwqster" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame10.png" id="20_q1c6c"]
+[ext_resource type="PackedScene" uid="uid://cbo7egckml56y" path="res://src/ui/menus/death_screen.tscn" id="22_e2q8q"]
 
 [sub_resource type="AnimatedTexture" id="AnimatedTexture_i8qrr"]
 frames = 15
@@ -323,11 +324,13 @@ text = "start
 [node name="pause_menu" parent="." unique_id=1351332527 instance=ExtResource("20_f204y")]
 visible = false
 
+[node name="death_screen" parent="." unique_id=1830259848 instance=ExtResource("22_e2q8q")]
+
 [connection signal="pressed" from="main_buttons/VBoxContainer/new_button" to="." method="_on_new_button_pressed"]
 [connection signal="pressed" from="main_buttons/VBoxContainer/load_button" to="." method="_on_load_button_pressed"]
 [connection signal="pressed" from="main_buttons/VBoxContainer/settings_button" to="." method="_on_settings_button_pressed"]
-[connection signal="pressed" from="main_buttons/VBoxContainer/credits_button" to="." method="_on_credits_button_pressed"]
 [connection signal="pressed" from="main_buttons/VBoxContainer/credits_button" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="main_buttons/VBoxContainer/credits_button" to="." method="_on_credits_button_pressed"]
 [connection signal="pressed" from="main_buttons/VBoxContainer/quit_button" to="." method="_on_quit_button_pressed"]
 [connection signal="pressed" from="settings_container/help_button" to="." method="_on_help_button_pressed"]
 [connection signal="pressed" from="settings_container/back_button2" to="." method="_on_back_button_2_pressed"]

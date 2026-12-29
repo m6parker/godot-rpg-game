@@ -23,6 +23,7 @@
 [ext_resource type="Texture2D" uid="uid://coc2se6nvjna1" path="res://assets/ui/plant_preview.png" id="20_sgo2g"]
 [ext_resource type="PackedScene" uid="uid://ckfko6madwqbn" path="res://src/entities/tools/tool.tscn" id="21_7of43"]
 [ext_resource type="PackedScene" uid="uid://b4ciugworifh5" path="res://src/entities/npc/animal.tscn" id="22_5affs"]
+[ext_resource type="PackedScene" uid="uid://d4ffxs2ahr0cg" path="res://src/entities/npc/enemy.tscn" id="24_wo11y"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_awrha"]
 texture = ExtResource("13_0wqet")
@@ -1413,13 +1414,13 @@ chicken_scene = ExtResource("3_5affs")
 
 [node name="player" parent="." unique_id=1999436841 instance=ExtResource("1_62w18")]
 z_index = 1
-position = Vector2(-186, -14)
+position = Vector2(-533, -158)
 
 [node name="RemoteTransform2D" type="RemoteTransform2D" parent="player" unique_id=1099170255]
 remote_path = NodePath("../../Camera2D2")
 
 [node name="Camera2D2" type="Camera2D" parent="." unique_id=642958319]
-position = Vector2(-186, -14)
+position = Vector2(-533, -158)
 zoom = Vector2(4, 4)
 
 [node name="Grass4" type="Sprite2D" parent="." unique_id=883194381]
@@ -1739,6 +1740,10 @@ position = Vector2(-334, -66)
 z_index = 1
 position = Vector2(-382, -82)
 animal_id = "suffolk_sheep"
+
+[node name="enemy" parent="." unique_id=1843493547 instance=ExtResource("24_wo11y")]
+z_index = 1
+position = Vector2(-569, -204)
 
 [connection signal="body_entered" from="house_door" to="house_door" method="_on_body_entered"]
 [connection signal="body_exited" from="house_door" to="house_door" method="_on_body_exited"]

@@ -1,0 +1,197 @@
+[gd_scene format=3 uid="uid://cbo7egckml56y"]
+
+[ext_resource type="Script" uid="uid://cl1rjbgiurk7r" path="res://src/ui/menus/death_screen.gd" id="1_0suv6"]
+[ext_resource type="Texture2D" uid="uid://bomi7ojia47my" path="res://assets/ui/main_menu/main_menu_background.png" id="2_vlh3s"]
+[ext_resource type="FontFile" uid="uid://cr5g1xc8awllf" path="res://assets/fonts/Pixel Game.otf" id="3_p10ld"]
+[ext_resource type="Texture2D" uid="uid://cojjpnxybe2js" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame1.png" id="4_jlwnd"]
+[ext_resource type="Texture2D" uid="uid://dih3biyuqbr64" path="res://assets/ui/main_menu/stone_button_pressed.png" id="5_o1yno"]
+[ext_resource type="Texture2D" uid="uid://bg3frwjjchka6" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame2.png" id="6_0wxep"]
+[ext_resource type="Texture2D" uid="uid://bdjdsdw6w0fjj" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame11.png" id="7_tjfbb"]
+[ext_resource type="Texture2D" uid="uid://yjcnhhuo2a6k" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame12.png" id="8_m2wnf"]
+[ext_resource type="Texture2D" uid="uid://b6vpr5k4xelo8" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame13.png" id="9_ahqtf"]
+[ext_resource type="Texture2D" uid="uid://xuhjw8gve41y" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame14.png" id="10_rhi20"]
+[ext_resource type="Texture2D" uid="uid://ceoj8b5j22bto" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame15.png" id="11_pne65"]
+[ext_resource type="Texture2D" uid="uid://dut3ytf1fcjss" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame3.png" id="12_yl58h"]
+[ext_resource type="Texture2D" uid="uid://cmsj5ocbmjuuf" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame4.png" id="13_vlmc3"]
+[ext_resource type="Texture2D" uid="uid://oaxq6q4mvc3j" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame5.png" id="14_d1w3d"]
+[ext_resource type="Texture2D" uid="uid://oh0bhlvugkqd" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame6.png" id="15_lckx7"]
+[ext_resource type="Texture2D" uid="uid://dqmq22sull5oc" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame7.png" id="16_xeyvr"]
+[ext_resource type="Texture2D" uid="uid://d0yr6ntd3k6k5" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame8.png" id="17_fhgy0"]
+[ext_resource type="Texture2D" uid="uid://qx8dor5kbb6l" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame9.png" id="18_4m0dg"]
+[ext_resource type="Texture2D" uid="uid://c7bvbmgwqster" path="res://assets/ui/main_menu/animated_sprites/shine_animation_frame10.png" id="19_mp56u"]
+
+[sub_resource type="AnimatedTexture" id="AnimatedTexture_sh3jw"]
+frames = 15
+speed_scale = 9.2
+frame_0/texture = ExtResource("4_jlwnd")
+frame_1/texture = ExtResource("6_0wxep")
+frame_1/duration = 1.0
+frame_2/texture = ExtResource("12_yl58h")
+frame_2/duration = 1.0
+frame_3/texture = ExtResource("13_vlmc3")
+frame_3/duration = 1.0
+frame_4/texture = ExtResource("14_d1w3d")
+frame_4/duration = 1.0
+frame_5/texture = ExtResource("15_lckx7")
+frame_5/duration = 1.0
+frame_6/texture = ExtResource("16_xeyvr")
+frame_6/duration = 1.0
+frame_7/texture = ExtResource("17_fhgy0")
+frame_7/duration = 1.0
+frame_8/texture = ExtResource("18_4m0dg")
+frame_8/duration = 1.0
+frame_9/texture = ExtResource("19_mp56u")
+frame_9/duration = 1.0
+frame_10/texture = ExtResource("7_tjfbb")
+frame_10/duration = 1.0
+frame_11/texture = ExtResource("8_m2wnf")
+frame_11/duration = 1.0
+frame_12/texture = ExtResource("9_ahqtf")
+frame_12/duration = 1.0
+frame_13/texture = ExtResource("10_rhi20")
+frame_13/duration = 1.0
+frame_14/texture = ExtResource("11_pne65")
+frame_14/duration = 1.0
+
+[node name="death_screen" type="Control" unique_id=1830259848]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_0suv6")
+
+[node name="background" type="ColorRect" parent="." unique_id=864169802]
+layout_mode = 0
+offset_left = -178.0
+offset_top = -114.0
+offset_right = 2004.7122
+offset_bottom = 1151.0
+mouse_filter = 2
+color = Color(0.13725491, 0.13725491, 0.13725491, 0.50980395)
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1639129640]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 482.99997
+offset_top = 65.0
+offset_right = 837.0
+offset_bottom = 425.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("2_vlh3s")
+stretch_mode = 4
+
+[node name="pause_label" type="Label" parent="." unique_id=1868000849]
+layout_mode = 0
+offset_left = 665.0
+offset_top = 202.0
+offset_right = 1169.0
+offset_bottom = 379.0
+theme_override_fonts/font = ExtResource("3_p10ld")
+theme_override_font_sizes/font_size = 100
+text = "you died!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="main_buttons" type="VBoxContainer" parent="." unique_id=2134184807]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 703.0
+offset_top = 307.5
+offset_right = 1130.0
+offset_bottom = 857.5
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="main_buttons" unique_id=1645040909]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="respawn_button" type="TextureButton" parent="main_buttons/VBoxContainer" unique_id=1223114206]
+custom_minimum_size = Vector2(150, 100)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("4_jlwnd")
+texture_pressed = ExtResource("5_o1yno")
+texture_hover = SubResource("AnimatedTexture_sh3jw")
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="main_buttons/VBoxContainer/respawn_button" unique_id=1601399519]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -11.5
+offset_right = 40.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("3_p10ld")
+theme_override_font_sizes/font_size = 45
+text = "respawn"
+horizontal_alignment = 1
+
+[node name="main_menu_button" type="TextureButton" parent="main_buttons/VBoxContainer" unique_id=102132762]
+custom_minimum_size = Vector2(150, 100)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("4_jlwnd")
+texture_pressed = ExtResource("5_o1yno")
+texture_hover = SubResource("AnimatedTexture_sh3jw")
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="main_buttons/VBoxContainer/main_menu_button" unique_id=1835090393]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -11.5
+offset_right = 40.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("3_p10ld")
+theme_override_font_sizes/font_size = 45
+text = "main menu"
+horizontal_alignment = 1
+
+[node name="quit_button" type="TextureButton" parent="main_buttons/VBoxContainer" unique_id=1021429129]
+custom_minimum_size = Vector2(150, 100)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("4_jlwnd")
+texture_pressed = ExtResource("5_o1yno")
+texture_hover = SubResource("AnimatedTexture_sh3jw")
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="main_buttons/VBoxContainer/quit_button" unique_id=1076008873]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -11.5
+offset_right = 40.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("3_p10ld")
+theme_override_font_sizes/font_size = 45
+text = "quit game"
+horizontal_alignment = 1

@@ -34,6 +34,8 @@ var target_transition_marker: String = ""
 var PLAYER_INVENTORY_SIZE := 9 # ui slots in basket
 var player_position: Vector2 = Vector2.ZERO
 var current_scene_path: String = "" # track where player is
+signal health_changed(new_health: int, max_health: int)
+signal player_died
 
 # ui state
 var can_craft: bool = false
@@ -45,6 +47,7 @@ var active_interact_owner: Variant = null
 # player data
 var playerStats := {
 	"health": 100,
+	"max_health": 100,
 	"level": 1,
 	"gold": 10
 }
@@ -107,7 +110,35 @@ func _process(delta: float) -> void:
 		is_night = new_night_state
 		night_state_changed.emit(is_night)
 
+# ------------------ health & economy ------------------
 
+func set_health(new_health: int) -> void:
+	var max_hp: int = max(1, int(playerStats.get("max_health", 100)))
+	var clamped_hp := clampi(new_health, 0, max_hp)
+	playerStats["health"] = clamped_hp
+	health_changed.emit(clamped_hp, max_hp)
+	if clamped_hp <= 0:
+		player_died.emit()
+
+func take_damage(amount: int) -> void:
+	if amount <= 0:
+		return
+	var current_hp: int = int(playerStats.get("health", 0))
+	set_health(current_hp - amount)
+
+func heal(amount: int) -> void:
+	if amount <= 0:
+		return
+	var current_hp: int = int(playerStats.get("health", 0))
+	set_health(current_hp + amount)
+
+func add_gold(amount: int) -> void:
+	if amount <= 0:
+		return
+	playerStats["gold"] = int(playerStats.get("gold", 0)) + amount
+	gold_changed.emit(playerStats["gold"])
+	
+	
 # ------------------ quality & item predicates ------------------
 
 func is_vessel_item(item: ItemData) -> bool:

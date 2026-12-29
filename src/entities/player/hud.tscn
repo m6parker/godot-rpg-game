@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://q7do7btfh2ed" path="res://assets/entities/heart.png" id="15_oopy8"]
 [ext_resource type="Texture2D" uid="uid://dr08rww7n43q8" path="res://assets/entities/skeletal.png" id="16_oh06v"]
 [ext_resource type="Texture2D" uid="uid://x8hvjrp70uu0" path="res://assets/ui/notebook/turn_page_button_hovered.png" id="16_u5rpn"]
+[ext_resource type="Texture2D" uid="uid://cqo86mxrocdod" path="res://assets/entities/flesh.png" id="17_oopy8"]
 [ext_resource type="PackedScene" uid="uid://d3ojrttmko6e7" path="res://src/ui/menus/skill_tree.tscn" id="17_ue702"]
 
 [node name="hud" type="CanvasLayer" unique_id=167005120]
@@ -325,6 +326,7 @@ text = "Increase Farming skills by collection seeds and harvesting crops.  "
 autowrap_mode = 2
 
 [node name="inventory_page" type="Panel" parent="notebook" unique_id=1913100969]
+visible = false
 self_modulate = Color(1, 1, 1, 0)
 layout_mode = 1
 anchors_preset = 15
@@ -380,10 +382,10 @@ horizontal_alignment = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="notebook/inventory_page" unique_id=2086525453]
 layout_mode = 0
-offset_left = 99.28479
+offset_left = 93.28479
 offset_top = 75.25
-offset_right = 207.28479
-offset_bottom = 326.25
+offset_right = 231.28479
+offset_bottom = 491.25
 theme_override_constants/separation = 4
 
 [node name="brain_slot" type="TextureRect" parent="notebook/inventory_page/VBoxContainer" unique_id=810367668]
@@ -401,22 +403,22 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -33.0
-offset_top = -35.5
-offset_right = 37.0
-offset_bottom = 34.5
+offset_left = -44.0
+offset_top = -43.5
+offset_right = 44.0
+offset_bottom = 46.5
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("14_aq1my")
 stretch_mode = 4
 
-[node name="heart_icon" type="TextureRect" parent="notebook/inventory_page/VBoxContainer" unique_id=854660340]
+[node name="heart_slot" type="TextureRect" parent="notebook/inventory_page/VBoxContainer" unique_id=854660340]
 texture_filter = 1
 layout_mode = 2
 size_flags_vertical = 3
 texture = ExtResource("12_ia27y")
 
-[node name="heart_icon" type="TextureRect" parent="notebook/inventory_page/VBoxContainer/heart_icon" unique_id=480700745]
+[node name="heart_icon" type="TextureRect" parent="notebook/inventory_page/VBoxContainer/heart_slot" unique_id=480700745]
 texture_filter = 1
 layout_mode = 1
 anchors_preset = 8
@@ -424,22 +426,22 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -33.0
-offset_top = -35.5
-offset_right = 38.0
-offset_bottom = 38.0
+offset_left = -39.0
+offset_top = -40.5
+offset_right = 41.0
+offset_bottom = 42.5
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("15_oopy8")
 stretch_mode = 4
 
-[node name="skeletal_icon" type="TextureRect" parent="notebook/inventory_page/VBoxContainer" unique_id=357220225]
+[node name="skeletal_slot" type="TextureRect" parent="notebook/inventory_page/VBoxContainer" unique_id=357220225]
 texture_filter = 1
 layout_mode = 2
 size_flags_vertical = 3
 texture = ExtResource("12_ia27y")
 
-[node name="skeletal_icon" type="TextureRect" parent="notebook/inventory_page/VBoxContainer/skeletal_icon" unique_id=1179920629]
+[node name="skeletal_icon" type="TextureRect" parent="notebook/inventory_page/VBoxContainer/skeletal_slot" unique_id=1179920629]
 texture_filter = 1
 layout_mode = 1
 anchors_preset = 8
@@ -447,13 +449,36 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -31.0
-offset_top = -33.5
-offset_right = 35.0
-offset_bottom = 39.0
+offset_left = -39.0
+offset_top = -40.5
+offset_right = 42.0
+offset_bottom = 47.5
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("16_oh06v")
+stretch_mode = 4
+
+[node name="flesh_slot" type="TextureRect" parent="notebook/inventory_page/VBoxContainer" unique_id=1712925965]
+texture_filter = 1
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("12_ia27y")
+
+[node name="flesh_icon" type="TextureRect" parent="notebook/inventory_page/VBoxContainer/flesh_slot" unique_id=418169929]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -40.5
+offset_right = 39.0
+offset_bottom = 50.5
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("17_oopy8")
 stretch_mode = 4
 
 [node name="GridContainer" type="GridContainer" parent="notebook/inventory_page" unique_id=1879458422]
@@ -517,25 +542,25 @@ stretch_mode = 0
 [node name="gold" type="Panel" parent="notebook/inventory_page" unique_id=1474500228]
 self_modulate = Color(1, 1, 1, 0)
 layout_mode = 0
-offset_left = 89.28479
-offset_top = 431.25
-offset_right = 439.2848
-offset_bottom = 480.25
+offset_left = 262.2848
+offset_top = 438.25
+offset_right = 442.2848
+offset_bottom = 487.25
 
 [node name="gold_label" type="Label" parent="notebook/inventory_page/gold" unique_id=1589494694]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 1.0
-offset_right = -252.0
-offset_bottom = 1.0
+offset_left = -1.0
+offset_right = -90.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.1882353, 0.15686275, 0.12156863, 1)
 theme_override_fonts/font = ExtResource("4_dflex")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 40
 text = "gold:"
+vertical_alignment = 1
 
 [node name="gold_count_label" type="Label" parent="notebook/inventory_page/gold" unique_id=1882864269]
 layout_mode = 1
@@ -543,16 +568,15 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 104.0
-offset_top = 2.0
 offset_right = 3.0
-offset_bottom = 2.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.1882353, 0.15686275, 0.12156863, 1)
 theme_override_fonts/font = ExtResource("4_dflex")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 40
 text = "0"
 horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="NotificationContainer" type="VBoxContainer" parent="." unique_id=512772209]
 offset_right = 480.0

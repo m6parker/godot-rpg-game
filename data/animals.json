@@ -34,5 +34,17 @@
 	"frame_size": [32, 32],
 	"idle_texture": "res://assets/entities/farm_animals/chicken_walking.png",
 	"walk_texture": "res://assets/entities/farm_animals/chicken_walking.png"
+  },
+  {
+	"id": "spider",
+	"spawn_item_id": "spider",
+	"produce_item_id": "web",
+	"reaction_text": "killing noises",
+	"reaction_anim": "kill",
+	"movement_speed": 50.0,
+	"wander_radius": 100.0,
+	"frame_size": [32, 32],
+	"idle_texture": "res://assets/entities/enemies/spider.png",
+	"walk_texture": "res://assets/entities/enemies/spider_walking.png"
   }
 ]
