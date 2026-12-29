@@ -3,13 +3,13 @@
 [ext_resource type="Script" uid="uid://l6gnhxeie2w" path="res://src/ui/item_slot.gd" id="1_xcstw"]
 [ext_resource type="FontFile" uid="uid://cr5g1xc8awllf" path="res://assets/fonts/Pixel Game.otf" id="2_u3bhh"]
 [ext_resource type="Texture2D" uid="uid://sbj0brnsmgrn" path="res://assets/ui/hover_sprite.png" id="3_t8c1y"]
+[ext_resource type="PackedScene" uid="uid://bncbcm7p58c86" path="res://src/ui/item_tooltip.tscn" id="4_u3bhh"]
 
 [node name="item_slot" type="Panel" unique_id=127676792 node_paths=PackedStringArray("tooltip")]
 self_modulate = Color(1, 1, 1, 0.27450982)
 custom_minimum_size = Vector2(87, 88)
 script = ExtResource("1_xcstw")
-slot_index = 0
-tooltip = NodePath("")
+tooltip = NodePath("ItemTooltip")
 
 [node name="icon" type="TextureRect" parent="." unique_id=1232205120]
 texture_filter = 1
@@ -45,3 +45,7 @@ offset_bottom = 27.0
 theme_override_fonts/font = ExtResource("2_u3bhh")
 theme_override_font_sizes/font_size = 22
 text = "0"
+
+[node name="ItemTooltip" parent="." unique_id=590816298 instance=ExtResource("4_u3bhh")]
+visible = false
+layout_mode = 0

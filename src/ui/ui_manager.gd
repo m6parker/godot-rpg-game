@@ -7,15 +7,33 @@ extends CanvasLayer
 @onready var brewing_count: Label = $notebook/skills_page/SkillsGrid/BrewingPanel/count
 @onready var farming_count: Label = $notebook/skills_page/SkillsGrid/FarmingPanel/count
 @onready var player_name_label: Label = $notebook/inventory_page/player_name
-@onready var gold_count_label: Label = $notebook/inventory_page/gold/gold_count
 @onready var notification_container: VBoxContainer = $NotificationContainer
 @onready var foraging_info: Panel = $notebook/skills_page/foraging_info
 @onready var brewing_info: Panel = $notebook/skills_page/brewing_info
 @onready var farming_info: Panel = $notebook/skills_page/farming_info
+
+#gold
+@onready var gold_label: Label = $notebook/inventory_page/gold/gold_label
+@onready var gold_count_label: Label = $notebook/inventory_page/gold/gold_count_label
+
+#body
+@onready var brain_slot: TextureRect = $notebook/inventory_page/VBoxContainer/brain_slot
+@onready var heart_slot: TextureRect = $notebook/inventory_page/VBoxContainer/heart_icon
+@onready var skeletal_slot: TextureRect = $notebook/inventory_page/VBoxContainer/skeletal_icon
+@onready var brain_icon: TextureRect = $notebook/inventory_page/VBoxContainer/brain_slot/brain_icon
+@onready var heart_icon: TextureRect = $notebook/inventory_page/VBoxContainer/heart_icon/heart_icon
+@onready var skeletal_icon: TextureRect = $notebook/inventory_page/VBoxContainer/skeletal_icon/skeletal_icon
+
+#health hearts
+@onready var heart1: TextureRect = $health_stats/HBoxContainer/heart1
+@onready var heart2: TextureRect = $health_stats/HBoxContainer/heart2
+@onready var heart3: TextureRect = $health_stats/HBoxContainer/heart3
+
 @onready var notification_scene: PackedScene = preload("res://src/ui/skill_notification.tscn")
 @onready var craft_station_scene: PackedScene = preload("res://src/ui/menus/crafting_menu.tscn")
 @onready var brewing_station_scene: PackedScene = preload("res://src/ui/menus/brewing_menu.tscn")
 @onready var pause_menu_scene: PackedScene = preload("res://src/ui/menus/pause_menu.tscn")
+
 var craft_instance: Control = null
 var brew_instance: Control = null
 var pause_instance: Control = null

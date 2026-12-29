@@ -2,7 +2,7 @@ extends CharacterBody2D
 
 @export var move_speed: float = 150.0
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var ui: CanvasLayer = $CanvasLayer
+@onready var ui: CanvasLayer = $hud
 
 @onready var hand_anchor: Marker2D = $HandAnchor
 @onready var held_tool_sprite: Sprite2D = $HandAnchor/HeldToolSprite
