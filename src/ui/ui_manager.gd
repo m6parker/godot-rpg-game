@@ -22,8 +22,8 @@ extends CanvasLayer
 @onready var skeletal_slot: TextureRect = $notebook/inventory_page/VBoxContainer/skeletal_slot
 @onready var flesh_slot: TextureRect = $notebook/inventory_page/VBoxContainer/flesh_slot
 @onready var brain_icon: TextureRect = $notebook/inventory_page/VBoxContainer/brain_slot/brain_icon
-@onready var heart_icon: TextureRect = $notebook/inventory_page/VBoxContainer/heart_icon/heart_icon
-@onready var skeletal_icon: TextureRect = $notebook/inventory_page/VBoxContainer/skeletal_icon/skeletal_icon
+@onready var heart_icon: TextureRect = $notebook/inventory_page/VBoxContainer/heart_slot/heart_icon
+@onready var skeletal_icon: TextureRect = $notebook/inventory_page/VBoxContainer/skeletal_slot/skeletal_icon
 @onready var flesh_icon: TextureRect = $notebook/inventory_page/VBoxContainer/flesh_slot/flesh_icon
 
 # health hearts
