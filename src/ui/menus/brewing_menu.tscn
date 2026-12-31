@@ -97,8 +97,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 221.0
 offset_top = -32.0
-offset_right = 263.0
-offset_bottom = 4.0
+offset_right = 567.0
+offset_bottom = 25.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_mqfod")
@@ -159,10 +159,10 @@ container_type = "brewing"
 slot_index = 1
 
 [node name="ingredients_slot3" parent="Panel/ingredients_container" unique_id=517380230 instance=ExtResource("3_lceks")]
-offset_left = 819.0
-offset_top = 428.0
-offset_right = 906.0
-offset_bottom = 516.0
+offset_left = 807.0
+offset_top = 429.0
+offset_right = 894.0
+offset_bottom = 517.0
 container_type = "brewing"
 slot_index = 2
 
@@ -171,9 +171,9 @@ position = Vector2(5, -102)
 
 [node name="yield_slot" parent="Panel/yeild_container" unique_id=1861668516 instance=ExtResource("3_lceks")]
 visible = false
-offset_left = 815.0
+offset_left = 803.0
 offset_top = 531.0
-offset_right = 902.0
+offset_right = 890.0
 offset_bottom = 619.0
 container_type = "brewing_result"
 
