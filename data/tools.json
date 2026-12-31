@@ -10,5 +10,17 @@
 		"price": 10,
 		"description": "can cut trees",
 		"type": "tools"
+	},
+	{
+		"name": "bucket_empty",
+		"price": 2,
+		"description": "can hold water",
+		"type": "tools"
+	},
+	{
+		"name": "bucket_water",
+		"price": 4,
+		"description": "is wet",
+		"type": "tools"
 	}
 ]
