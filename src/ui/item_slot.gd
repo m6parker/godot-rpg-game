@@ -22,6 +22,7 @@ func _ready() -> void:
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
 
+
 func _on_mouse_entered() -> void:
 	if is_dragging:
 		return
@@ -42,10 +43,12 @@ func _on_mouse_entered() -> void:
 			else:
 				tooltip.call("show_for_item", item)
 
+
 func _on_mouse_exited() -> void:
 	if tooltip != null:
 		tooltip.hide_tooltip()
-		
+
+
 func _extract_item(data: Variant) -> ItemData:
 	if data is InventoryStack:
 		return (data as InventoryStack).item
@@ -76,6 +79,8 @@ func get_target_array() -> Array:
 		return Globals.crafting_slots
 	elif container_type == "brewing":
 		return Globals.brewing_slots
+	elif container_type == "burner":
+		return [Globals.burner_slot] if "burner_slot" in Globals else []
 	elif container_type == "brewing_result":
 		return [Globals.brewing_result]
 	elif container_type == "result":
@@ -92,6 +97,8 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 		slot_entry = Globals.crafting_result
 	elif container_type == "brewing_result":
 		slot_entry = Globals.brewing_result
+	elif container_type == "burner":
+		slot_entry = Globals.burner_slot if "burner_slot" in Globals else null
 	else:
 		if slot_index < 0 or slot_index >= current_array.size():
 			return null
@@ -102,7 +109,7 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 		return null
 
 	is_dragging = true
-	
+
 	if tooltip != null:
 		tooltip.hide_tooltip()
 
@@ -154,15 +161,59 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 	var origin_node = data["origin_node"]
 	var item_to_move = data["item_data"]
 
-	var target_array = get_target_array()
-	var origin_array = origin_node.get_target_array()
-			
 	if container_type == "result" or container_type == "brewing_result":
 		return
 
-	if slot_index >= target_array.size() or origin_node.slot_index >= origin_array.size():
+	# Special-case burner slot so it writes directly to Globals.burner_slot
+	if container_type == "burner":
+		var origin_array = origin_node.get_target_array()
+		if origin_node.container_type not in ["result", "brewing_result", "burner"]:
+			if origin_node.slot_index < 0 or origin_node.slot_index >= origin_array.size():
+				print_debug("Error: Origin slot index out of bounds.")
+				return
+
+		var origin_stack := _extract_stack(item_to_move)
+		var existing_burner = Globals.burner_slot if "burner_slot" in Globals else null
+		var burner_to_place: Variant = origin_stack if origin_stack != null else item_to_move
+
+		if origin_stack != null and origin_stack.count > 1 and origin_node != self:
+			var single := InventoryStack.new()
+			single.item = origin_stack.item
+			single.count = 1
+			if "quality_stars" in single and "quality_stars" in origin_stack:
+				single.quality_stars = origin_stack.quality_stars
+			burner_to_place = single
+			origin_stack.count -= 1
+			if existing_burner != null:
+				Globals.move_to_inventory(existing_burner, "burner", 0)
+			Globals.burner_slot = burner_to_place
+			_hide_hover_visuals()
+			_update_all_systems()
+			return
+
+		Globals.burner_slot = burner_to_place
+		if origin_node.container_type == "result":
+			Globals.crafting_result = null
+		elif origin_node.container_type == "brewing_result":
+			Globals.brewing_result = null
+		elif origin_node.container_type == "burner":
+			Globals.burner_slot = burner_to_place
+		else:
+			origin_array[origin_node.slot_index] = existing_burner
+		_hide_hover_visuals()
+		_update_all_systems()
+		return
+
+	var target_array = get_target_array()
+	var origin_array = origin_node.get_target_array()
+
+	if slot_index < 0 or slot_index >= target_array.size():
 		print_debug("Error: Slot index out of bounds for the target array.")
 		return
+	if origin_node.container_type not in ["result", "brewing_result", "burner"]:
+		if origin_node.slot_index < 0 or origin_node.slot_index >= origin_array.size():
+			print_debug("Error: Origin slot index out of bounds for the origin array.")
+			return
 
 	var origin_stack := _extract_stack(item_to_move)
 	var target_stack := target_array[slot_index] as InventoryStack
@@ -182,7 +233,7 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 			_hide_hover_visuals()
 			_update_all_systems()
 			return
-			
+
 	# merge matching stacks when dragging between slots
 	if origin_stack != null and target_stack != null and origin_node != self:
 		if target_stack.can_stack_with(origin_stack):
@@ -195,6 +246,8 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 					Globals.crafting_result = null
 				elif origin_node.container_type == "brewing_result":
 					Globals.brewing_result = null
+				elif origin_node.container_type == "burner":
+					Globals.burner_slot = null
 				else:
 					origin_array[origin_node.slot_index] = null
 			_hide_hover_visuals()
@@ -207,6 +260,8 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 		Globals.crafting_result = null
 	elif origin_node.container_type == "brewing_result":
 		Globals.brewing_result = null
+	elif origin_node.container_type == "burner":
+		Globals.burner_slot = item_already_here
 	else:
 		origin_array[origin_node.slot_index] = item_already_here
 	_hide_hover_visuals()
@@ -218,6 +273,7 @@ func _process(_delta: float) -> void:
 		var mouse_pos = get_local_mouse_position()
 		if not Rect2(Vector2.ZERO, size).has_point(mouse_pos):
 			_hide_hover_visuals()
+
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END:
@@ -308,7 +364,7 @@ func handle_shift_click() -> void:
 				if Globals.move_to_inventory(entry, container_type, slot_index):
 					print("moved to inventory")
 
-		"crafting", "brewing", "result", "brewing_result":
+		"crafting", "brewing", "burner", "result", "brewing_result":
 			if Globals.move_to_inventory(entry, container_type, slot_index):
 				print("moved to inventory")
 
@@ -329,6 +385,8 @@ func get_item_in_this_slot() -> Resource:
 			return Globals.crafting_result
 		"brewing_result":
 			return Globals.brewing_result
+		"burner":
+			return Globals.burner_slot if "burner_slot" in Globals else null
 		"crafting":
 			return Globals.crafting_slots[slot_index] if slot_index < Globals.crafting_slots.size() else null
 		"brewing":
@@ -340,6 +398,14 @@ func get_item_in_this_slot() -> Resource:
 		_:
 			return null
 
+func _get_burner_slot() -> Variant:
+	return Globals.burner_slot if "burner_slot" in Globals else null
+
+func _set_burner_slot(value: Variant) -> void:
+	if not ("burner_slot" in Globals):
+		push_warning("Globals.burner_slot does not exist; cannot store burner item.")
+		return
+	Globals.burner_slot = value as InventoryStack
 
 # shows which hotbar slot is equipped
 func set_equipped_visual(is_equipped: bool) -> void:

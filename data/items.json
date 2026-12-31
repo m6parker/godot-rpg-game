@@ -155,4 +155,10 @@
 		"description": "full of eggs",
 		"type": "animals"
 	},
+	{
+		"name": "bunsen_burner",
+		"price": 3,
+		"description": "heats up ingredients",
+		"type": "brewing"
+	},
 ]

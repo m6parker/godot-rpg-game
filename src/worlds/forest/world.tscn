@@ -1488,6 +1488,10 @@ item_key_name = "chicken"
 position = Vector2(-359, -157)
 item_key_name = "suffolk_sheep"
 
+[node name="WorldItem15" parent="worldItems" unique_id=1757160237 instance=ExtResource("4_k8do8")]
+position = Vector2(-431, -160)
+item_key_name = "bunsen_burner"
+
 [node name="Tools" type="Node2D" parent="." unique_id=1645526096]
 z_index = 1
 
@@ -1733,16 +1737,13 @@ script = ExtResource("17_kcyjf")
 metadata/_custom_type_script = "uid://nc57djd8us0d"
 
 [node name="Sheep" parent="." unique_id=2104296763 instance=ExtResource("22_5affs")]
-z_index = 1
 position = Vector2(-334, -66)
 
 [node name="Sheep2" parent="." unique_id=1911815778 instance=ExtResource("22_5affs")]
-z_index = 1
 position = Vector2(-382, -82)
 animal_id = "suffolk_sheep"
 
 [node name="enemy" parent="." unique_id=1843493547 instance=ExtResource("24_wo11y")]
-z_index = 1
 position = Vector2(-569, -204)
 
 [connection signal="body_entered" from="house_door" to="house_door" method="_on_body_entered"]

@@ -43,6 +43,7 @@ var can_brew: bool = false
 var crafting_open: bool = false
 var brewing_open: bool = false
 var active_interact_owner: Variant = null
+var burner_slot: InventoryStack = null
 
 # player data
 var playerStats := {

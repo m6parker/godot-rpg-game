@@ -1,19 +1,33 @@
 extends Control
 
-@onready var brewing_inv_container: VBoxContainer = $Panel/inventory/VBoxContainer
+@onready var brewing_inv_container: GridContainer = $Panel/inventory/TextureRect/VBoxContainer
 @onready var flame: AnimatedSprite2D = $Panel/flame
 @onready var flame_button: Button = $Panel/flame_button
+@onready var brew_button: Button = $Panel/brew_button
+
+@onready var slot1: Node = $Panel/ingredients_container/ingredients_slot
+@onready var slot2: Node = $Panel/ingredients_container/ingredients_slot2
+@onready var slot3: Node = $Panel/ingredients_container/ingredients_slot3
+@onready var res_slot: Node = $Panel/yeild_container/yield_slot
+
+@onready var burner_image: TextureRect = $Panel/burner_image
+@onready var burner_slot: Node = $Panel/burner_slot
+
 var flameOn: bool = false
 
 func _ready() -> void:
-	_configure_slot($Panel/ingredients_container/ingredients_slot, "brewing", 0)
-	_configure_slot($Panel/ingredients_container/ingredients_slot2, "brewing", 1)
-	_configure_slot($Panel/ingredients_container/ingredients_slot3, "brewing", 2)
-	_configure_slot($Panel/yeild_container/yield_slot, "brewing_result", 0)
-	
-	Globals.brewing_updated.connect(_update_slots)
-	Globals.inventory_updated.connect(_update_slots)
-	$Panel/brew_button.pressed.connect(_on_brew_button_pressed)
+	_configure_slot(slot1, "brewing", 0)
+	_configure_slot(slot2, "brewing", 1)
+	_configure_slot(slot3, "brewing", 2)
+	_configure_slot(res_slot, "brewing_result", 0)
+	_configure_slot(burner_slot, "burner", 0)
+
+	if not Globals.brewing_updated.is_connected(_update_slots):
+		Globals.brewing_updated.connect(_update_slots)
+	if not Globals.inventory_updated.is_connected(_update_slots):
+		Globals.inventory_updated.connect(_update_slots)
+	if brew_button and not brew_button.pressed.is_connected(_on_brew_button_pressed):
+		brew_button.pressed.connect(_on_brew_button_pressed)
 
 	_initialize_inventory_display_slots()
 	_update_slots()
@@ -25,46 +39,45 @@ func _configure_slot(slot: Node, type: String, idx: int) -> void:
 		slot.container_type = type
 	if "slot_index" in slot:
 		slot.slot_index = idx
-		
-		
+
 func _initialize_inventory_display_slots() -> void:
 	if not brewing_inv_container:
 		return
 
-	var slots = brewing_inv_container.get_children()
+	var slots := brewing_inv_container.get_children()
 	for i in range(slots.size()):
-		var slot = slots[i]
+		var slot := slots[i]
 		if slot.has_method("display_item"):
-			slot.container_type = "brewing_inv"
-			slot.slot_index = i
-
+			_configure_slot(slot, "brewing_inv", i)
 
 func _extract_item(entry: Variant) -> ItemData:
 	if entry is InventoryStack:
 		return (entry as InventoryStack).item
+	if entry is Dictionary and entry.has("stack"):
+		return _extract_item(entry["stack"])
 	return entry as ItemData
-
-
-func validate_slot_drop(type: String, index: int, item_data: Resource) -> bool:
-	if type == "brewing" and index == 2:
-		return Globals.is_vessel_item(_extract_item(item_data))
-	return true
-
 
 func _update_slots() -> void:
 	if Globals.brewing_slots.size() < 3:
 		return
 
-	var slot1 := $Panel/ingredients_container/ingredients_slot
-	var slot2 := $Panel/ingredients_container/ingredients_slot2
-	var slot3 := $Panel/ingredients_container/ingredients_slot3
-	var res_slot := $Panel/yeild_container/yield_slot
+	if slot1:
+		slot1.display_item(Globals.brewing_slots[0])
+	if slot2:
+		slot2.display_item(Globals.brewing_slots[1])
+	if slot3:
+		slot3.display_item(Globals.brewing_slots[2])
 
-	if slot1: slot1.display_item(Globals.brewing_slots[0])
-	if slot2: slot2.display_item(Globals.brewing_slots[1])
-	if slot3: slot3.display_item(Globals.brewing_slots[2])
+	var has_result := Globals.brewing_result != null
+	if res_slot:
+		res_slot.display_item(Globals.brewing_result)
+		res_slot.visible = has_result
+		if "mouse_filter" in res_slot:
+			res_slot.mouse_filter = Control.MOUSE_FILTER_STOP if has_result else Control.MOUSE_FILTER_IGNORE
 
-	if res_slot: res_slot.display_item(Globals.brewing_result)
+	# Hide the empty/underlying vessel slot while the finished potion occupies the same spot
+	if slot3:
+		slot3.visible = !has_result
 
 	if brewing_inv_container:
 		var inv_slots := brewing_inv_container.get_children()
@@ -77,9 +90,35 @@ func _update_slots() -> void:
 			else:
 				slot.display_item(null)
 
-	var can_brew := check_recipe() != null and Globals.brewing_result == null
-	$Panel/brew_button.disabled = !can_brew
+	var can_brew := check_recipe() != null and not has_result
+	if brew_button:
+		brew_button.disabled = !can_brew
 
+	var burner_entry: Variant = Globals.burner_slot if "burner_slot" in Globals else null
+	var has_burner := _is_bunsen_burner(burner_entry)
+
+	if burner_slot:
+		if burner_slot.has_method("display_item"):
+			burner_slot.display_item(burner_entry)
+		burner_slot.visible = !has_burner
+		if "mouse_filter" in burner_slot:
+			burner_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE if has_burner else Control.MOUSE_FILTER_STOP
+
+	if burner_image:
+		burner_image.visible = has_burner
+
+	if flame_button:
+		flame_button.visible = has_burner
+
+	if flame:
+		if not has_burner:
+			flameOn = false
+			flame.visible = false
+			flame.stop()
+			if flame_button:
+				flame_button.text = "flame on"
+		else:
+			flame.visible = flameOn
 
 func _find_item_in_database(result_name: String) -> ItemData:
 	return DataDB.get_any_item(result_name)
@@ -87,19 +126,17 @@ func _find_item_in_database(result_name: String) -> ItemData:
 func check_recipe() -> ItemData:
 	if Globals.brewing_slots.size() < 3:
 		return null
-		
-	# make sure the last slot only has vessel/bottle items
-	var slot3_entry = Globals.brewing_slots[2]
-	if slot3_entry == null or not Globals.is_vessel_item(_extract_item(slot3_entry)):
+
+	var slot3_entry: Variant = Globals.brewing_slots[2]
+	var vessel_item := _extract_item(slot3_entry)
+	if vessel_item == null or not Globals.is_vessel_item(vessel_item):
 		return null
 
 	var current_ingredients: Array[String] = []
-	var item1 := _extract_item(Globals.brewing_slots[0])
-	var item2 := _extract_item(Globals.brewing_slots[1])
-	if item1 != null:
-		current_ingredients.append(item1.item_name.to_lower().strip_edges())
-	if item2 != null:
-		current_ingredients.append(item2.item_name.to_lower().strip_edges())
+	for i in range(2):
+		var item := _extract_item(Globals.brewing_slots[i])
+		if item != null:
+			current_ingredients.append(item.item_name.to_lower().strip_edges())
 	current_ingredients.sort()
 
 	for recipe in RecipeManager.potion_recipes:
@@ -107,28 +144,29 @@ func check_recipe() -> ItemData:
 			var result_name := str(recipe.result_item_name).to_lower().strip_edges()
 			var found_item := _find_item_in_database(result_name)
 			if found_item != null:
-				print("match found: ", found_item.item_name, " ~ texture: ", found_item.item_texture.resource_path if found_item.item_texture else "no png image!")
 				return found_item
-			print("recipe matched but '", result_name, "' does not exist in item json probably!")
+			push_warning("Recipe matched '%s', but item was not found in DataDB." % result_name)
 
 	return null
-
 
 func _on_brew_button_pressed() -> void:
 	var base_recipe := check_recipe()
 	if base_recipe == null:
-		print("error someting went wrong!")
+		push_warning("Brew button pressed with no valid recipe.")
 		return
 
 	var finalized_potion := base_recipe.duplicate() as ItemData
 	var total_stars := 0
 	var ingredient_count := 0
 
-	# only average ingredients in slots 0 and 1 (slot 2 is the bottle/vessel)
 	for i in range(2):
 		var stack := Globals.brewing_slots[i] as InventoryStack
 		if stack != null and stack.item != null:
-			var stars := Globals.get_stack_quality_stars(stack) if Globals.has_method("get_stack_quality_stars") else int(stack.get("quality_stars"))
+			var stars := 0
+			if Globals.has_method("get_stack_quality_stars"):
+				stars = Globals.get_stack_quality_stars(stack)
+			elif "quality_stars" in stack:
+				stars = int(stack.quality_stars)
 			if stars > 0:
 				total_stars += stars
 				ingredient_count += 1
@@ -147,26 +185,41 @@ func _on_brew_button_pressed() -> void:
 	if "quality_stars" in result_stack:
 		result_stack.quality_stars = result_stars
 
-	Globals.brewing_result = result_stack
-	print("new potion: ", finalized_potion.item_name, " (stars: ", result_stars, ")")
-
 	Globals.brewing_slots[0] = null
 	Globals.brewing_slots[1] = null
 	Globals.brewing_slots[2] = null
+	Globals.brewing_result = result_stack
 
 	Globals.inventory_updated.emit()
 	Globals.brewing_updated.emit()
 
 	Globals.increase_skill("BREWING")
 
+func _is_bunsen_burner(entry: Variant) -> bool:
+	var item := _extract_item(entry)
+	if item == null:
+		return false
+	if "item_name" in item and str(item.item_name).to_lower().strip_edges() == "bunsen_burner":
+		return true
+	if "resource_name" in item and str(item.resource_name).to_lower().strip_edges() == "bunsen_burner":
+		return true
+	return false
+
+func validate_slot_drop(type: String, index: int, item_data: Variant) -> bool:
+	if type == "brewing" and index == 2:
+		var item := _extract_item(item_data)
+		return item != null and Globals.is_vessel_item(item)
+	if type == "burner":
+		return _is_bunsen_burner(item_data)
+	return true
 
 func _on_flame_button_pressed() -> void:
 	flameOn = !flameOn
-	flame.visible = flameOn
-
-	if flameOn:
-		flame.play()
-		flame_button.text = "flame off"
-	else:
-		flame.stop()
-		flame_button.text = "flame on"
+	if flame:
+		flame.visible = flameOn
+		if flameOn:
+			flame.play()
+		else:
+			flame.stop()
+	if flame_button:
+		flame_button.text = "flame off" if flameOn else "flame on"
