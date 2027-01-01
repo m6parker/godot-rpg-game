@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dnxp75ypnrn74"]
 
 [ext_resource type="Script" uid="uid://b26e4armr0yge" path="res://src/ui/menus/brewing_menu.gd" id="1_euycs"]
-[ext_resource type="Texture2D" uid="uid://qe4lxmccfvjb" path="res://assets/ui/brewing/brewingUI.png" id="2_mqfod"]
+[ext_resource type="Texture2D" uid="uid://dkgncsh1psi8p" path="res://assets/ui/brewing/brewingUI_water_full.png" id="2_lceks"]
 [ext_resource type="PackedScene" uid="uid://bhlslod2p57yn" path="res://src/ui/item_slot.tscn" id="3_lceks"]
 [ext_resource type="Texture2D" uid="uid://c3bja2tk0j156" path="res://assets/items/brewing/bunsen_burner_upgrade.png" id="4_lceks"]
 [ext_resource type="Texture2D" uid="uid://e020r7sa6brp" path="res://assets/ui/paper_empty.png" id="5_lceks"]
@@ -101,7 +101,7 @@ offset_right = 567.0
 offset_bottom = 25.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_mqfod")
+texture = ExtResource("2_lceks")
 stretch_mode = 4
 
 [node name="Label" type="Label" parent="Panel" unique_id=2111944626]

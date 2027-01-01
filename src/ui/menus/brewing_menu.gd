@@ -13,7 +13,14 @@ extends Control
 @onready var burner_image: TextureRect = $Panel/burner_image
 @onready var burner_slot: Node = $Panel/burner_slot
 
-var flameOn: bool = false
+@onready var water_tank_image: TextureRect = $Panel/background
+@export var water_tank_full_path: String = "res://assets/ui/brewing/brewingUI_water_full.png"
+@export var water_tank_75_path: String = "res://assets/ui/brewing/brewingUI_water_75.png"
+@export var water_tank_50_path: String = "res://assets/ui/brewing/brewingUI_water_50.png"
+@export var water_tank_25_path: String = "res://assets/ui/brewing/brewingUI_water_25.png"
+@export var water_tank_empty_path: String = "res://assets/ui/brewing/brewingUI_empty.png"
+
+var _water_textures: Dictionary = {}
 
 func _ready() -> void:
 	_configure_slot(slot1, "brewing", 0)
@@ -21,6 +28,8 @@ func _ready() -> void:
 	_configure_slot(slot3, "brewing", 2)
 	_configure_slot(res_slot, "brewing_result", 0)
 	_configure_slot(burner_slot, "burner", 0)
+
+	_cache_water_textures()
 
 	if not Globals.brewing_updated.is_connected(_update_slots):
 		Globals.brewing_updated.connect(_update_slots)
@@ -31,6 +40,56 @@ func _ready() -> void:
 
 	_initialize_inventory_display_slots()
 	_update_slots()
+
+func _get_water_level() -> float:
+	if "brewing_water_level" in Globals:
+		return clampf(float(Globals.brewing_water_level), 0.0, 1.0)
+	return 1.0
+
+func _set_water_level(value: float) -> void:
+	var clamped := clampf(value, 0.0, 1.0)
+	if "brewing_water_level" in Globals:
+		Globals.brewing_water_level = clamped
+
+func _is_flame_on() -> bool:
+	return bool(Globals.brewing_flame_on) if "brewing_flame_on" in Globals else false
+
+func _set_flame_on(value: bool) -> void:
+	if "brewing_flame_on" in Globals:
+		Globals.brewing_flame_on = value
+
+func _cache_water_textures() -> void:
+	var paths := {
+		1.0: water_tank_full_path,
+		0.75: water_tank_75_path,
+		0.5: water_tank_50_path,
+		0.25: water_tank_25_path,
+		0.0: water_tank_empty_path,
+	}
+	for level in paths:
+		var path: String = paths[level]
+		if ResourceLoader.exists(path):
+			_water_textures[level] = load(path) as Texture2D
+		else:
+			push_warning("Water tank texture not found: %s" % path)
+
+func _update_water_tank() -> void:
+	if water_tank_image == null:
+		return
+
+	var level := _get_water_level()
+	var key := 0.0
+	if level > 0.75:
+		key = 1.0
+	elif level > 0.5:
+		key = 0.75
+	elif level > 0.25:
+		key = 0.5
+	elif level > 0.0:
+		key = 0.25
+
+	if _water_textures.has(key):
+		water_tank_image.texture = _water_textures[key]
 
 func _configure_slot(slot: Node, type: String, idx: int) -> void:
 	if slot == null:
@@ -57,7 +116,25 @@ func _extract_item(entry: Variant) -> ItemData:
 		return _extract_item(entry["stack"])
 	return entry as ItemData
 
+func _sync_flame_ui(has_burner: bool) -> void:
+	var active := _is_flame_on() and has_burner
+	_set_flame_on(active)
+
+	if flame_button:
+		flame_button.visible = has_burner
+		flame_button.text = "flame off" if active else "flame on"
+
+	if flame:
+		flame.visible = active
+		if active:
+			if not flame.is_playing():
+				flame.play()
+		else:
+			flame.stop()
+
 func _update_slots() -> void:
+	_update_water_tank()
+
 	if Globals.brewing_slots.size() < 3:
 		return
 
@@ -75,7 +152,6 @@ func _update_slots() -> void:
 		if "mouse_filter" in res_slot:
 			res_slot.mouse_filter = Control.MOUSE_FILTER_STOP if has_result else Control.MOUSE_FILTER_IGNORE
 
-	# Hide the empty/underlying vessel slot while the finished potion occupies the same spot
 	if slot3:
 		slot3.visible = !has_result
 
@@ -90,7 +166,8 @@ func _update_slots() -> void:
 			else:
 				slot.display_item(null)
 
-	var can_brew := check_recipe() != null and not has_result
+	var has_water := _get_water_level() > 0.0
+	var can_brew := check_recipe() != null and not has_result and has_water
 	if brew_button:
 		brew_button.disabled = !can_brew
 
@@ -107,18 +184,7 @@ func _update_slots() -> void:
 	if burner_image:
 		burner_image.visible = has_burner
 
-	if flame_button:
-		flame_button.visible = has_burner
-
-	if flame:
-		if not has_burner:
-			flameOn = false
-			flame.visible = false
-			flame.stop()
-			if flame_button:
-				flame_button.text = "flame on"
-		else:
-			flame.visible = flameOn
+	_sync_flame_ui(has_burner)
 
 func _find_item_in_database(result_name: String) -> ItemData:
 	return DataDB.get_any_item(result_name)
@@ -150,6 +216,10 @@ func check_recipe() -> ItemData:
 	return null
 
 func _on_brew_button_pressed() -> void:
+	if _get_water_level() <= 0.0:
+		push_warning("Water tank is empty.")
+		return
+
 	var base_recipe := check_recipe()
 	if base_recipe == null:
 		push_warning("Brew button pressed with no valid recipe.")
@@ -190,6 +260,8 @@ func _on_brew_button_pressed() -> void:
 	Globals.brewing_slots[2] = null
 	Globals.brewing_result = result_stack
 
+	_set_water_level(_get_water_level() - 0.25)
+
 	Globals.inventory_updated.emit()
 	Globals.brewing_updated.emit()
 
@@ -214,12 +286,11 @@ func validate_slot_drop(type: String, index: int, item_data: Variant) -> bool:
 	return true
 
 func _on_flame_button_pressed() -> void:
-	flameOn = !flameOn
-	if flame:
-		flame.visible = flameOn
-		if flameOn:
-			flame.play()
-		else:
-			flame.stop()
-	if flame_button:
-		flame_button.text = "flame off" if flameOn else "flame on"
+	var burner_entry: Variant = Globals.burner_slot if "burner_slot" in Globals else null
+	var has_burner := _is_bunsen_burner(burner_entry)
+	if not has_burner:
+		_sync_flame_ui(false)
+		return
+
+	_set_flame_on(!_is_flame_on())
+	_sync_flame_ui(true)

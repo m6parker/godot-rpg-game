@@ -78,6 +78,8 @@ var tool_database: Dictionary = {}
 var _inventory_mgr: InventoryManager = null
 var _save_mgr: SaveManager = null
 
+var brewing_water_level: float = 1.0 # 1.0 = full, 0.75, 0.5, 0.25, 0.0 = empty
+var brewing_flame_on: bool = false
 
 func _ready() -> void:
 	_inventory_mgr = InventoryManager.new(self)
@@ -139,7 +141,7 @@ func add_gold(amount: int) -> void:
 	playerStats["gold"] = int(playerStats.get("gold", 0)) + amount
 	gold_changed.emit(playerStats["gold"])
 	
-	
+
 # ------------------ quality & item predicates ------------------
 
 func is_vessel_item(item: ItemData) -> bool:

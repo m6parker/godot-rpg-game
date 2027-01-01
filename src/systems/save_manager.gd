@@ -87,7 +87,11 @@ func save_game() -> void:
 		"hotbar_slots": inv_mgr.inventory_to_save_array(_g.hotbar_slots),
 		"crafting_slots": inv_mgr.inventory_to_save_array(_g.crafting_slots),
 		"brewing_slots": inv_mgr.inventory_to_save_array(_g.brewing_slots),
-		"world_states": _g.world_states
+		"world_states": _g.world_states,
+		"brewing_water_level": _g.brewing_water_level,
+		"brewing_flame_on": _g.brewing_flame_on,
+		"burner_slot": inv_mgr.inventory_to_save_array([_g.burner_slot]),
+		"brewing_result": inv_mgr.inventory_to_save_array([_g.brewing_result]),
 	}
 
 	var file := FileAccess.open(_g.SAVE_PATH, FileAccess.WRITE)
@@ -145,6 +149,11 @@ func load_game() -> void:
 	_g.crafting_slots = inv_mgr.save_array_to_inventory(save_data.get("crafting_slots", []), 2)
 	_g.brewing_slots = inv_mgr.save_array_to_inventory(save_data.get("brewing_slots", []), 3)
 
+	_g.brewing_water_level = clampf(float(save_data.get("brewing_water_level", 1.0)), 0.0, 1.0)
+	_g.brewing_flame_on = bool(save_data.get("brewing_flame_on", false))
+	_g.burner_slot = inv_mgr.save_array_to_inventory(save_data.get("burner_slot", []), 1)[0]
+	_g.brewing_result = inv_mgr.save_array_to_inventory(save_data.get("brewing_result", []), 1)[0]
+	
 	_g.equipped_item = null
 	_g.equipped_slot_index = -1
 
