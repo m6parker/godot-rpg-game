@@ -11,6 +11,9 @@ extends CanvasLayer
 @onready var foraging_info: Panel = $notebook/skills_page/foraging_info
 @onready var brewing_info: Panel = $notebook/skills_page/brewing_info
 @onready var farming_info: Panel = $notebook/skills_page/farming_info
+@onready var forestry_info: Panel = $notebook/skills_page/forestry_info
+@onready var husbandry_info: Panel = $notebook/skills_page/husbandry_info
+@onready var combat_info: Panel = $notebook/skills_page/combat_info
 
 # gold
 @onready var gold_label: Label = $notebook/inventory_page/gold/gold_label
@@ -43,9 +46,11 @@ var craft_instance: Control = null
 var brew_instance: Control = null
 var pause_instance: Control = null
 var death_instance: Control = null
+const HOVER_SPRITE_NAME := "hover_sprite"
 
 
 func _ready() -> void:
+	_setup_texture_button_hovers(self)
 	player_name_label.text = Globals.player_name
 	Globals.gold_changed.connect(update_gold_ui)
 	Globals.skill_updated.connect(update_skills_notebook)
@@ -58,7 +63,25 @@ func _ready() -> void:
 		int(Globals.playerStats.get("max_health", 100))
 	)
 
+func _setup_texture_button_hovers(root: Node) -> void:
+	for child in root.get_children():
+		if child is TextureButton:
+			var hover_node := child.get_node_or_null(HOVER_SPRITE_NAME) as CanvasItem
+			if hover_node != null:
+				hover_node.visible = false
+				var btn := child as TextureButton
+				btn.mouse_entered.connect(_set_hover_visible.bind(hover_node, true))
+				btn.mouse_exited.connect(_set_hover_visible.bind(hover_node, false))
+				# Optional: also show on keyboard/controller focus
+				btn.focus_entered.connect(_set_hover_visible.bind(hover_node, true))
+				btn.focus_exited.connect(_set_hover_visible.bind(hover_node, false))
+		_setup_texture_button_hovers(child)
 
+
+func _set_hover_visible(hover_node: CanvasItem, is_visible: bool) -> void:
+	if is_instance_valid(hover_node):
+		hover_node.visible = is_visible
+		
 func update_hearts_ui(current_health: int, max_health: int) -> void:
 	var hearts := [heart1, heart2, heart3]
 	var heart_count := hearts.size()
@@ -238,21 +261,18 @@ func _on_next_button_pressed() -> void:
 
 
 func _on_foraging_skill_button_pressed() -> void:
+	hide_all_info_panels()
 	foraging_info.visible = true
-	farming_info.visible = false
-	brewing_info.visible = false
 
 
 func _on_brewing_skill_button_pressed() -> void:
+	hide_all_info_panels()
 	brewing_info.visible = true
-	foraging_info.visible = false
-	farming_info.visible = false
 
 
 func _on_farming_skill_button_pressed() -> void:
+	hide_all_info_panels()
 	farming_info.visible = true
-	foraging_info.visible = false
-	brewing_info.visible = false
 
 
 func _on_shop_item_buy(item: ItemData) -> void:
@@ -262,3 +282,24 @@ func _on_shop_item_buy(item: ItemData) -> void:
 
 func _on_shop_item_purchase_failed(reason: String) -> void:
 	show_notification(reason)
+
+
+func _on_forestry_skill_button_pressed() -> void:
+	hide_all_info_panels()
+	forestry_info.visible = true
+
+func _on_husbandry_skill_button_pressed() -> void:
+	hide_all_info_panels()
+	husbandry_info.visible = true
+
+func _on_combat_skill_button_pressed() -> void:
+	hide_all_info_panels()
+	combat_info.visible = true
+	
+func hide_all_info_panels() -> void:
+	farming_info.visible = false
+	foraging_info.visible = false
+	brewing_info.visible = false
+	forestry_info.visible = false
+	husbandry_info.visible = false
+	combat_info.visible = false

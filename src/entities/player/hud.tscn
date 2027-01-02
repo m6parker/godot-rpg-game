@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://fmistktattrj" path="res://assets/ui/notebook/skills_notebook.png" id="3_1mx1w"]
 [ext_resource type="FontFile" uid="uid://cr5g1xc8awllf" path="res://assets/fonts/Pixel Game.otf" id="4_dflex"]
 [ext_resource type="Texture2D" uid="uid://dpfqpvtd1gyji" path="res://assets/ui/skillIcons/foragingIcon.png" id="5_b1q1o"]
+[ext_resource type="Texture2D" uid="uid://sbj0brnsmgrn" path="res://assets/ui/hover_sprite.png" id="6_3wjkx"]
 [ext_resource type="Texture2D" uid="uid://dy24pmegbitlo" path="res://assets/ui/skillIcons/brewingIcon.png" id="6_aq1my"]
 [ext_resource type="Texture2D" uid="uid://3lih201mxtce" path="res://assets/ui/skillIcons/farmingIcon.png" id="7_oopy8"]
 [ext_resource type="Texture2D" uid="uid://nn5xuaycq1ii" path="res://assets/ui/skillIcons/forestryIcon.png" id="8_og5lk"]
@@ -148,6 +149,15 @@ mouse_default_cursor_shape = 2
 texture_normal = ExtResource("5_b1q1o")
 stretch_mode = 0
 
+[node name="hover_sprite" type="TextureRect" parent="notebook/skills_page/SkillsGrid/ForagingPanel/foraging_skill_button" unique_id=596395077]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_left = -1.0
+offset_right = 97.0
+offset_bottom = 96.0
+texture = ExtResource("6_3wjkx")
+
 [node name="BrewingPanel" type="Panel" parent="notebook/skills_page/SkillsGrid" unique_id=176954197]
 self_modulate = Color(1, 1, 1, 0.23137255)
 custom_minimum_size = Vector2(97, 95)
@@ -176,6 +186,15 @@ offset_bottom = 95.0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("6_aq1my")
 stretch_mode = 0
+
+[node name="hover_sprite" type="TextureRect" parent="notebook/skills_page/SkillsGrid/BrewingPanel/brewing_skill_button" unique_id=1256707711]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_left = -1.0
+offset_right = 97.0
+offset_bottom = 96.0
+texture = ExtResource("6_3wjkx")
 
 [node name="FarmingPanel" type="Panel" parent="notebook/skills_page/SkillsGrid" unique_id=173554644]
 self_modulate = Color(1, 1, 1, 0.23137255)
@@ -206,6 +225,15 @@ mouse_default_cursor_shape = 2
 texture_normal = ExtResource("7_oopy8")
 stretch_mode = 0
 
+[node name="hover_sprite" type="TextureRect" parent="notebook/skills_page/SkillsGrid/FarmingPanel/farming_skill_button" unique_id=640323302]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_left = -1.0
+offset_right = 97.0
+offset_bottom = 96.0
+texture = ExtResource("6_3wjkx")
+
 [node name="ForestryPanel" type="Panel" parent="notebook/skills_page/SkillsGrid" unique_id=955831627]
 self_modulate = Color(1, 1, 1, 0.23137255)
 custom_minimum_size = Vector2(97, 95)
@@ -234,6 +262,15 @@ offset_bottom = 95.0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("8_og5lk")
 stretch_mode = 0
+
+[node name="hover_sprite" type="TextureRect" parent="notebook/skills_page/SkillsGrid/ForestryPanel/forestry_skill_button" unique_id=383786852]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_left = -1.0
+offset_right = 97.0
+offset_bottom = 96.0
+texture = ExtResource("6_3wjkx")
 
 [node name="HusbandryPanel" type="Panel" parent="notebook/skills_page/SkillsGrid" unique_id=73514864]
 self_modulate = Color(1, 1, 1, 0.23137255)
@@ -264,6 +301,15 @@ mouse_default_cursor_shape = 2
 texture_normal = ExtResource("9_61uob")
 stretch_mode = 0
 
+[node name="hover_sprite" type="TextureRect" parent="notebook/skills_page/SkillsGrid/HusbandryPanel/husbandry_skill_button" unique_id=1709750643]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_left = -1.0
+offset_right = 97.0
+offset_bottom = 96.0
+texture = ExtResource("6_3wjkx")
+
 [node name="CombatPanel" type="Panel" parent="notebook/skills_page/SkillsGrid" unique_id=1649420279]
 self_modulate = Color(1, 1, 1, 0.23137255)
 custom_minimum_size = Vector2(97, 95)
@@ -292,6 +338,15 @@ offset_bottom = 95.0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("10_3wjkx")
 stretch_mode = 0
+
+[node name="hover_sprite" type="TextureRect" parent="notebook/skills_page/SkillsGrid/CombatPanel/combat_skill_button" unique_id=651516218]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_left = -1.0
+offset_right = 97.0
+offset_bottom = 96.0
+texture = ExtResource("6_3wjkx")
 
 [node name="skills_label" type="Label" parent="notebook/skills_page" unique_id=303534955]
 texture_filter = 1
@@ -412,7 +467,105 @@ offset_bottom = 318.0
 theme_override_colors/font_color = Color(0.1882353, 0.15686275, 0.12156863, 1)
 theme_override_fonts/font = ExtResource("4_dflex")
 theme_override_font_sizes/font_size = 24
-text = "Increase Farming skills by collection seeds and harvesting crops.  "
+text = "Increase Farming skills by collecting seeds and harvesting crops.  "
+autowrap_mode = 2
+
+[node name="forestry_info" type="Panel" parent="notebook/skills_page" unique_id=499831814]
+visible = false
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_left = 131.28479
+offset_top = 128.25
+offset_right = 375.2848
+offset_bottom = 473.25
+
+[node name="label" type="Label" parent="notebook/skills_page/forestry_info" unique_id=1155150114]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 29.0
+offset_right = 236.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.1882353, 0.15686275, 0.12156863, 1)
+theme_override_fonts/font = ExtResource("4_dflex")
+theme_override_font_sizes/font_size = 48
+text = "forestry
+"
+
+[node name="label2" type="Label" parent="notebook/skills_page/forestry_info" unique_id=1875186912]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 72.0
+offset_right = 236.0
+offset_bottom = 318.0
+theme_override_colors/font_color = Color(0.1882353, 0.15686275, 0.12156863, 1)
+theme_override_fonts/font = ExtResource("4_dflex")
+theme_override_font_sizes/font_size = 24
+text = "Increase Forestry skills by chopping trees and planting new ones."
+autowrap_mode = 2
+
+[node name="husbandry_info" type="Panel" parent="notebook/skills_page" unique_id=1842861812]
+visible = false
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_left = 131.28479
+offset_top = 128.25
+offset_right = 375.2848
+offset_bottom = 473.25
+
+[node name="label" type="Label" parent="notebook/skills_page/husbandry_info" unique_id=1600017938]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 29.0
+offset_right = 236.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.1882353, 0.15686275, 0.12156863, 1)
+theme_override_fonts/font = ExtResource("4_dflex")
+theme_override_font_sizes/font_size = 48
+text = "husbandry
+"
+
+[node name="label2" type="Label" parent="notebook/skills_page/husbandry_info" unique_id=680559835]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 72.0
+offset_right = 236.0
+offset_bottom = 318.0
+theme_override_colors/font_color = Color(0.1882353, 0.15686275, 0.12156863, 1)
+theme_override_fonts/font = ExtResource("4_dflex")
+theme_override_font_sizes/font_size = 24
+text = "Increase Husbandry skills by caring for livestock. some animals can be tamed, feed and bred."
+autowrap_mode = 2
+
+[node name="combat_info" type="Panel" parent="notebook/skills_page" unique_id=507657913]
+visible = false
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_left = 131.28479
+offset_top = 128.25
+offset_right = 375.2848
+offset_bottom = 473.25
+
+[node name="label" type="Label" parent="notebook/skills_page/combat_info" unique_id=1546614466]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 29.0
+offset_right = 236.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.1882353, 0.15686275, 0.12156863, 1)
+theme_override_fonts/font = ExtResource("4_dflex")
+theme_override_font_sizes/font_size = 48
+text = "combat"
+
+[node name="label2" type="Label" parent="notebook/skills_page/combat_info" unique_id=520399626]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 72.0
+offset_right = 236.0
+offset_bottom = 318.0
+theme_override_colors/font_color = Color(0.1882353, 0.15686275, 0.12156863, 1)
+theme_override_fonts/font = ExtResource("4_dflex")
+theme_override_font_sizes/font_size = 24
+text = "Increase combat skills by using weapons and defeating opponents."
 autowrap_mode = 2
 
 [node name="inventory_page" type="Panel" parent="notebook" unique_id=1913100969]
@@ -678,5 +831,8 @@ visible = false
 [connection signal="pressed" from="notebook/skills_page/SkillsGrid/ForagingPanel/foraging_skill_button" to="." method="_on_foraging_skill_button_pressed"]
 [connection signal="pressed" from="notebook/skills_page/SkillsGrid/BrewingPanel/brewing_skill_button" to="." method="_on_brewing_skill_button_pressed"]
 [connection signal="pressed" from="notebook/skills_page/SkillsGrid/FarmingPanel/farming_skill_button" to="." method="_on_farming_skill_button_pressed"]
+[connection signal="pressed" from="notebook/skills_page/SkillsGrid/ForestryPanel/forestry_skill_button" to="." method="_on_forestry_skill_button_pressed"]
+[connection signal="pressed" from="notebook/skills_page/SkillsGrid/HusbandryPanel/husbandry_skill_button" to="." method="_on_husbandry_skill_button_pressed"]
+[connection signal="pressed" from="notebook/skills_page/SkillsGrid/CombatPanel/combat_skill_button" to="." method="_on_combat_skill_button_pressed"]
 [connection signal="pressed" from="notebook/skills_page/back_button" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="notebook/inventory_page/next_button" to="." method="_on_next_button_pressed"]
