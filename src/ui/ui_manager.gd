@@ -47,10 +47,11 @@ var brew_instance: Control = null
 var pause_instance: Control = null
 var death_instance: Control = null
 const HOVER_SPRITE_NAME := "hover_sprite"
-
+@export var tooltip: Control
 
 func _ready() -> void:
 	_setup_texture_button_hovers(self)
+	_setup_hud_tooltips()
 	player_name_label.text = Globals.player_name
 	Globals.gold_changed.connect(update_gold_ui)
 	Globals.skill_updated.connect(update_skills_notebook)
@@ -62,6 +63,53 @@ func _ready() -> void:
 		int(Globals.playerStats.get("health", 0)),
 		int(Globals.playerStats.get("max_health", 100))
 	)
+
+func _setup_hud_tooltips() -> void:
+	# player body
+	var body_tooltips := [
+		{ "rect": brain_slot, "icon": brain_icon, "title": "brain", "desc": "brain." },
+		{ "rect": heart_slot, "icon": heart_icon, "title": "heart", "desc": "heart." },
+		{ "rect": skeletal_slot, "icon": skeletal_icon, "title": "skeletal", "desc": "skeletal." },
+		{ "rect": flesh_slot, "icon": flesh_icon, "title": "flesh", "desc": "flesh." },
+	]
+
+	for entry in body_tooltips:
+		var rect := entry["rect"] as TextureRect
+		var icon_rect := entry["icon"] as Control
+		if icon_rect != null:
+			icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_bind_rect_tooltip(rect, entry["title"], entry["desc"])
+
+	# updated dynamically in update_hearts_ui
+	for h in [heart1, heart2, heart3]:
+		_bind_rect_tooltip(h, "health", "")
+
+
+func _bind_rect_tooltip(rect: TextureRect, title: String, desc: String) -> void:
+	if rect == null:
+		return
+	rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	if not rect.mouse_entered.is_connected(_on_hud_rect_mouse_entered):
+		rect.mouse_entered.connect(_on_hud_rect_mouse_entered.bind(rect, title, desc))
+	if not rect.mouse_exited.is_connected(_on_hud_rect_mouse_exited):
+		rect.mouse_exited.connect(_on_hud_rect_mouse_exited)
+
+
+func _on_hud_rect_mouse_entered(rect: TextureRect, title: String, desc: String) -> void:
+	if tooltip == null:
+		return
+	var final_desc := desc
+	if rect == heart1 or rect == heart2 or rect == heart3:
+		var hp := int(Globals.playerStats.get("health", 0))
+		var max_hp := int(Globals.playerStats.get("max_health", 100))
+		final_desc = "%d / %d HP" % [hp, max_hp]
+	if tooltip.has_method("show_text"):
+		tooltip.call("show_text", title, final_desc)
+
+
+func _on_hud_rect_mouse_exited() -> void:
+	if tooltip != null and tooltip.has_method("hide_tooltip"):
+		tooltip.call("hide_tooltip")
 
 func _setup_texture_button_hovers(root: Node) -> void:
 	for child in root.get_children():
